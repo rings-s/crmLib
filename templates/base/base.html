@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}الغرس الطيب{% endblock %}</title>
+  <meta name="csrf-token" content="{{ csrf_token }}">
+
+  {# Prevent caching during development #}
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  {# Critical CSS to prevent Flash of Unstyled Content (FOUC) #}
+  <style>
+    /* Hide content until Tailwind CSS is fully loaded */
+    html:not(.tw-loaded) body {
+      visibility: hidden;
+    }
+    html.tw-loaded body {
+      visibility: visible;
+    }
+    /* Ensure basic layout while loading */
+    body {
+      font-family: 'Fira Sans', system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+
+  <style type="tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <script>
+    // Theme initialization (runs before Tailwind)
+    (function () {
+      const stored = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const useDark = stored ? stored === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', useDark);
+    })();
+
+    // Mark Tailwind as loaded once it's ready
+    (function() {
+      // Wait for Tailwind to process styles
+      if (window.tailwindcss) {
+        // Tailwind v4 browser mode - wait for it to be ready
+        const checkTailwind = setInterval(function() {
+          if (document.querySelector('[class*="bg-"]') !== null || document.readyState === 'complete') {
+            document.documentElement.classList.add('tw-loaded');
+            clearInterval(checkTailwind);
+          }
+        }, 50);
+
+        // Fallback timeout to prevent infinite hiding
+        setTimeout(function() {
+          document.documentElement.classList.add('tw-loaded');
+          clearInterval(checkTailwind);
+        }, 1000);
+      } else {
+        // Fallback if Tailwind isn't available
+        document.documentElement.classList.add('tw-loaded');
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Arabic', system-ui, sans-serif;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Noto Naskh Arabic', system-ui, sans-serif;
+    }
+    code,
+    pre,
+    .font-mono {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      background: #f59e0b;
+      color: white;
+      padding: 8px 16px;
+      z-index: 100;
+      text-decoration: none;
+      font-weight: 600;
+      border-radius: 0 0 0 8px;
+      transition: top 0.2s;
+    }
+    .skip-link:focus {
+      top: 0;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body
+  class="{% block body_class %}bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 antialiased{% endblock %}"
+>
+  <a href="#main-content" class="skip-link">تخطي إلى المحتوى الرئيسي</a>
+  <div id="page-indicator"
+    class="fixed left-4 top-4 hidden rounded bg-slate-900 px-3 py-1 text-xs text-white dark:bg-slate-100 dark:text-slate-900"
+    hx-indicator>
+    جارٍ التحميل...
+  </div>
+  {% block header %}
+  {% if request.user.is_authenticated %}
+    {% include 'components/navigation.html' %}
+  {% endif %}
+  {% endblock %}
+  <main id="main-content" class="{% block main_class %}mx-auto max-w-5xl p-6{% endblock %}">
+    {% if messages %}
+    <div class="space-y-2">
+      {% for message in messages %}
+      <div
+        class="rounded border px-4 py-2 text-sm {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200{% elif message.tags == 'warning' %}border-yellow-200 bg-yellow-50 text-yellow-800 dark:border-yellow-900 dark:bg-yellow-950 dark:text-yellow-200{% else %}border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <script>
+    // CSRF Token handling for HTMX
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) {
+        return parts.pop().split(';').shift();
+      }
+      return '';
+    }
+
+    document.body.addEventListener('htmx:configRequest', (event) => {
+      event.detail.headers['X-CSRFToken'] = getCookie('csrftoken');
+    });
+
+    // Theme toggle - wrapped to prevent re-execution errors
+    (function initThemeToggle() {
+      // Only initialize once
+      if (window.themeToggleInitialized) return;
+      window.themeToggleInitialized = true;
+
+      const toggle = document.getElementById('theme-toggle');
+      const toggleLabel = document.getElementById('theme-toggle-label');
+
+      function applyThemeLabel() {
+        if (!toggle || !toggleLabel) {
+          return;
+        }
+        const isDark = document.documentElement.classList.contains('dark');
+        toggleLabel.textContent = isDark ? toggle.dataset.labelLight : toggle.dataset.labelDark;
+        toggle.setAttribute('aria-pressed', String(isDark));
+      }
+
+      if (toggle) {
+        toggle.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+          applyThemeLabel();
+        });
+        applyThemeLabel();
+      }
+    })();
+  </script>
+</body>
+
+</html>

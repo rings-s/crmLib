@@ -1,0 +1,126 @@
+{% extends "base/base.html" %}
+{% load i18n static %}
+
+{% block title %}
+العملاء
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumbs -->
+<nav class="breadcrumb-nav" aria-label="مسار التنقل">
+    <a href="/" class="breadcrumb-item">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>الرئيسية</span>
+    </a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-item active">العملاء</span>
+</nav>
+
+<!-- Page Header -->
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">
+            العملاء
+        </h1>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            
+                إجمالي {{ total_count }} عميل
+            
+        </p>
+    </div>
+
+    <!-- Add Customer Button -->
+    {% if user.is_staff %}
+    <a href="{% url 'admin:partners_customer_add' %}" class="btn btn-primary btn-md">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>إضافة عميل</span>
+    </a>
+    {% endif %}
+</div>
+
+<!-- Advanced Filter Component -->
+{% include 'components/filters.html' with search_placeholder="ابحث عن عميل أو رقم هاتف..." show_status_filter=False show_date_filter=False show_category_filter=False %}
+
+<!-- Customers Table -->
+<div class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        الاسم
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        الهاتف
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        الرصيد
+                    </th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        إجراءات
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                {% for customer in customers %}
+                <tr class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800">
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-slate-900 dark:text-white">
+                            {{ customer.name }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="font-mono text-sm text-slate-600 dark:text-slate-400">
+                            {{ customer.phone|default:"—" }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="font-mono text-sm font-semibold {% if customer.balance > 0 %}text-emerald-600 dark:text-emerald-400{% elif customer.balance < 0 %}text-red-600 dark:text-red-400{% else %}text-slate-600 dark:text-slate-400{% endif %}">
+                            {{ customer.balance }} ر.س
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{% url 'partners:customer-detail' customer.pk %}"
+                               class="rounded-lg bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white transition-all hover:bg-teal-700">
+                                عرض
+                            </a>
+                            {% if user.is_staff %}
+                            <a href="{% url 'admin:partners_customer_change' customer.pk %}"
+                               class="rounded-lg border-2 border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition-all hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+                                تعديل
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="px-6 py-12 text-center">
+                        <svg class="mx-auto h-16 w-16 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <h3 class="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
+                            لا يوجد عملاء
+                        </h3>
+                        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                            
+                                جرب تغيير معايير البحث
+                            
+                        </p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% include 'components/pagination.html' with page_obj=page_obj %}
+
+{% endblock %}

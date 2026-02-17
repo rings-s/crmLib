@@ -1,0 +1,181 @@
+{% extends "base/base.html" %}
+{% load i18n static %}
+
+{% block title %}
+المنتجات
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumbs -->
+{% include 'components/breadcrumbs.html' with current="المنتجات" %}
+
+<!-- Page Header -->
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">
+            المنتجات
+        </h1>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            
+                إجمالي {{ total_count }} منتج
+            
+        </p>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-3">
+        {# Export Buttons #}
+        {% include 'components/export_buttons.html' with export_url='catalog:product-list-export' %}
+
+        {# Add Product Button #}
+        {% if user.is_staff %}
+        <a href="{% url 'admin:catalog_product_add' %}" class="inline-flex items-center gap-2 rounded-lg border-2 border-blue-200 bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-blue-700 dark:border-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>إضافة منتج</span>
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Advanced Filter Component -->
+{% include 'components/filters.html' with search_placeholder="ابحث عن منتج أو باركود..." show_status_filter=True show_date_filter=False show_category_filter=True %}
+
+<!-- HTMX Loading Indicator -->
+<div class="htmx-indicator fixed left-4 top-20 z-50 hidden rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-lg">
+    <div class="flex items-center gap-2">
+        <svg class="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        جارٍ التحميل...
+    </div>
+</div>
+
+<!-- Products Grid with HTMX Container -->
+<div id="page-content-container">
+<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    {% for item in products_with_stock %}
+    <div class="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-all hover:shadow-md dark:border-slate-700 dark:bg-slate-900">
+        <!-- Product Header -->
+        <div class="border-b border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex-1 min-w-0">
+                    <h3 class="truncate text-lg font-semibold text-slate-900 dark:text-white">
+                        {{ item.product.name }}
+                    </h3>
+                    <p class="mt-1 font-mono text-sm text-slate-600 dark:text-slate-400">
+                        {{ item.product.barcode }}
+                    </p>
+                </div>
+
+                <!-- Stock Status Badge -->
+                {% if item.stock_status == 'in' %}
+                <span class="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                    متوفر
+                </span>
+                {% elif item.stock_status == 'low' %}
+                <span class="flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+                    <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+                    منخفض
+                </span>
+                {% else %}
+                <span class="flex items-center gap-1 rounded-full bg-red-100 px-2 py-1 text-xs font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400">
+                    <span class="h-2 w-2 rounded-full bg-red-500"></span>
+                    نفذ
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Body -->
+        <div class="p-4">
+            <!-- Pricing -->
+            <div class="mb-4 grid grid-cols-2 gap-3">
+                <div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">
+                        سعر البيع
+                    </p>
+                    <p class="mt-1 font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                        {{ item.product.sale_price }} ر.س
+                    </p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">
+                        سعر التكلفة
+                    </p>
+                    <p class="mt-1 font-mono text-lg font-bold text-slate-700 dark:text-slate-300">
+                        {{ item.product.cost_price }} ر.س
+                    </p>
+                </div>
+            </div>
+
+            <!-- Stock Quantity -->
+            <div class="mb-4 rounded-lg bg-slate-50 p-3 dark:bg-slate-800">
+                <p class="text-xs text-slate-600 dark:text-slate-400">
+                    الكمية المتاحة
+                </p>
+                <p class="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-white">
+                    {{ item.stock_quantity|floatformat:0 }}
+                    <span class="text-sm font-normal text-slate-500">
+                        قطعة
+                    </span>
+                </p>
+                {% if item.product.reorder_level %}
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    
+                        نقطة إعادة الطلب: {{ item.product.reorder_level|floatformat:0 }}
+                    
+                </p>
+                {% endif %}
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-2">
+                <a href="{% url 'catalog:product-detail' item.product.pk %}"
+                   class="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-semibold text-white transition-all hover:bg-blue-700">
+                    عرض
+                </a>
+                {% if user.is_staff %}
+                <a href="{% url 'admin:catalog_product_change' item.product.pk %}"
+                   class="rounded-lg border-2 border-blue-200 bg-white px-3 py-2 text-blue-700 transition-all hover:bg-blue-50 dark:border-blue-700 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-slate-700"
+                   title="تعديل">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                </a>
+                <a href="{% url 'stock-detail' item.product.pk %}"
+                   class="rounded-lg border-2 border-emerald-200 bg-white px-3 py-2 text-emerald-700 transition-all hover:bg-emerald-50 dark:border-emerald-700 dark:bg-slate-800 dark:text-emerald-400 dark:hover:bg-slate-700"
+                   title="تعديل المخزون">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                    </svg>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 p-12 text-center dark:border-slate-700 dark:bg-slate-800">
+        <svg class="mx-auto h-16 w-16 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+        </svg>
+        <h3 class="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
+            لا توجد منتجات
+        </h3>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            
+                جرب تغيير معايير البحث أو الفلتر
+            
+        </p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% include 'components/pagination.html' with page_obj=page_obj %}
+</div>
+
+{% endblock %}

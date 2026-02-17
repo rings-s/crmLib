@@ -1,0 +1,198 @@
+{% comment %}
+==============================================
+Table Components - Al-Ghars Al-Tayeb CRM
+==============================================
+Professional data tables with refined aesthetics
+Supports: dark mode, RTL, sortable headers, hover states
+==============================================
+{% endcomment %}
+
+{% comment %}
+Usage:
+Use this as a reference for table styling in your templates
+Tables should use these classes for consistency
+{% endcomment %}
+
+{% load i18n %}
+
+{#
+Table Wrapper - Use this class for responsive overflow
+<div class="crm-table-wrapper">
+#}
+<style>
+.crm-table-wrapper {
+  @apply overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800;
+}
+
+.crm-table {
+  @apply w-full text-left text-sm;
+}
+
+.crm-table thead {
+  @apply border-b border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-800/50;
+}
+
+.crm-table thead th {
+  @apply px-4 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400;
+}
+
+.crm-table thead th.sortable {
+  @apply cursor-pointer select-none transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-700 dark:hover:text-slate-100;
+}
+
+.crm-table tbody {
+  @apply divide-y divide-slate-100 bg-white dark:divide-slate-800/50 dark:bg-slate-900;
+}
+
+.crm-table tbody tr {
+  @apply transition-colors duration-150 hover:bg-slate-50 dark:hover:bg-slate-800/50;
+}
+
+.crm-table tbody td {
+  @apply px-4 py-3.5 text-slate-700 dark:text-slate-300;
+}
+
+.crm-table tbody tr:hover td {
+  @apply text-slate-900 dark:text-slate-100;
+}
+
+/* Monospace cells for data like prices, quantities, barcodes */
+.crm-table td.mono,
+.crm-table th.mono {
+  @apply font-mono;
+}
+
+/* Right-aligned cells for numbers */
+.crm-table td.text-right,
+.crm-table th.text-right {
+  @apply text-right;
+}
+
+/* Bold cells for emphasis */
+.crm-table td.font-bold {
+  @apply font-semibold text-slate-900 dark:text-white;
+}
+
+/* Empty state */
+.crm-table-empty {
+  @apply py-16 text-center;
+}
+
+.crm-table-empty-icon {
+  @apply mx-auto h-12 w-12 text-slate-300 dark:text-slate-700;
+}
+
+.crm-table-empty-text {
+  @apply mt-4 text-sm font-medium text-slate-500 dark:text-slate-400;
+}
+
+/* Loading skeleton */
+.crm-table-loading {
+  @apply animate-pulse space-y-3;
+}
+
+.crm-table-loading-row {
+  @apply h-12 rounded bg-slate-100 dark:bg-slate-800;
+}
+
+/* Sortable column indicators */
+.sort-indicator {
+  @apply inline-block ml-1 transition-transform;
+}
+
+.sort-asc .sort-indicator {
+  @apply rotate-180;
+}
+
+/* Action buttons in table cells */
+.crm-table-actions {
+  @apply flex items-center gap-2;
+}
+
+.crm-table-action-btn {
+  @apply rounded p-1.5 text-slate-400 transition-all hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200;
+}
+
+.crm-table-action-btn-danger {
+  @apply hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 dark:hover:text-red-400;
+}
+
+/* Sticky header for long tables */
+.crm-table-sticky thead th {
+  @apply sticky top-0 z-10 backdrop-blur bg-slate-50/95 dark:bg-slate-800/95;
+}
+
+/* Compact variant for dense data */
+.crm-table-compact thead th {
+  @apply px-3 py-2;
+}
+
+.crm-table-compact tbody td {
+  @apply px-3 py-2;
+}
+
+/* Striped rows variant */
+.crm-table-striped tbody tr:nth-child(even) {
+  @apply bg-slate-50/50 dark:bg-slate-800/30;
+}
+
+/* Bordered variant */
+.crm-table-bordered {
+  @apply border-collapse;
+}
+
+.crm-table-bordered thead th,
+.crm-table-bordered tbody td {
+  @apply border border-slate-200 dark:border-slate-800;
+}
+</style>
+
+{% comment %}
+Example Usage in Templates:
+
+<div class="crm-table-wrapper">
+  <table class="crm-table">
+    <thead>
+      <tr>
+        <th class="sortable">
+          اسم المنتج
+          <span class="sort-indicator">↓</span>
+        </th>
+        <th class="mono text-right">الكمية</th>
+        <th class="mono text-right">السعر</th>
+        <th>الإجراءات</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="font-medium">منتج 1</td>
+        <td class="mono text-right">100</td>
+        <td class="mono text-right font-bold">50.00 ر.س</td>
+        <td>
+          <div class="crm-table-actions">
+            <button class="crm-table-action-btn">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </button>
+            <button class="crm-table-action-btn crm-table-action-btn-danger">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+Empty State:
+<div class="crm-table-empty">
+  <svg class="crm-table-empty-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+  </svg>
+  <p class="crm-table-empty-text">لا توجد بيانات</p>
+</div>
+
+{% endcomment %}

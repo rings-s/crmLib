@@ -1,0 +1,259 @@
+{% extends "base/base.html" %}
+{% load i18n static %}
+
+{% block title %}
+فاتورة رقم {{ invoice.invoice_number }}
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumbs -->
+<nav class="breadcrumb-nav" aria-label="مسار التنقل">
+    <a href="/" class="breadcrumb-item">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>الرئيسية</span>
+    </a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'invoice-list' %}" class="breadcrumb-item">
+        الفواتير
+    </a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-item active">{{ invoice.invoice_number }}</span>
+</nav>
+
+<!-- Page Header -->
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">
+            فاتورة رقم {{ invoice.invoice_number }}
+        </h1>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            {{ invoice.invoice_date|date:"Y-m-d H:i" }}
+        </p>
+    </div>
+
+    <a href="{% url 'sale-receipt' invoice.pk %}" class="btn btn-primary btn-md">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>طباعة الإيصال</span>
+    </a>
+</div>
+
+<!-- Content Grid -->
+<div class="grid gap-6 lg:grid-cols-3">
+    <!-- Left Column -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Invoice Information -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+            <h2 class="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+                معلومات الفاتورة
+            </h2>
+
+            <div class="grid gap-4 md:grid-cols-2">
+                <div class="rounded-lg bg-slate-50 p-4 dark:bg-slate-800">
+                    <p class="text-xs text-slate-600 dark:text-slate-400">
+                        رقم الفاتورة
+                    </p>
+                    <p class="mt-1 font-mono text-lg font-semibold text-slate-900 dark:text-white">
+                        {{ invoice.invoice_number }}
+                    </p>
+                </div>
+
+                <div class="rounded-lg bg-slate-50 p-4 dark:bg-slate-800">
+                    <p class="text-xs text-slate-600 dark:text-slate-400">
+                        التاريخ
+                    </p>
+                    <p class="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
+                        {{ invoice.invoice_date|date:"Y-m-d H:i" }}
+                    </p>
+                </div>
+
+                <div class="rounded-lg bg-slate-50 p-4 dark:bg-slate-800">
+                    <p class="text-xs text-slate-600 dark:text-slate-400">
+                        العميل
+                    </p>
+                    <p class="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
+                        {{ invoice.customer.name|default:"—" }}
+                    </p>
+                </div>
+
+                <div class="rounded-lg bg-slate-50 p-4 dark:bg-slate-800">
+                    <p class="text-xs text-slate-600 dark:text-slate-400">
+                        طريقة الدفع
+                    </p>
+                    <p class="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
+                        {{ invoice.get_payment_method_display }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice Items -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+            <h2 class="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+                الأصناف
+            </h2>
+
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="border-b-2 border-slate-200 dark:border-slate-700">
+                        <tr>
+                            <th class="pb-3 text-left text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">
+                                المنتج
+                            </th>
+                            <th class="pb-3 text-right text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">
+                                الكمية
+                            </th>
+                            <th class="pb-3 text-right text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">
+                                السعر
+                            </th>
+                            <th class="pb-3 text-right text-xs font-semibold uppercase text-slate-700 dark:text-slate-300">
+                                الإجمالي
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                        {% for line in invoice.lines.all %}
+                        <tr>
+                            <td class="py-3 text-sm text-slate-900 dark:text-white">
+                                <div class="font-medium">{{ line.product.name }}</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">{{ line.product.barcode }}</div>
+                            </td>
+                            <td class="py-3 text-right font-mono text-sm text-slate-900 dark:text-white">
+                                {{ line.quantity }} {{ line.get_unit_display }}
+                            </td>
+                            <td class="py-3 text-right font-mono text-sm text-slate-900 dark:text-white">
+                                {{ line.unit_price }} ر.س
+                            </td>
+                            <td class="py-3 text-right font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                                {{ line.line_total }} ر.س
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="space-y-6">
+        <!-- Payment Summary -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+            <h2 class="mb-4 text-lg font-bold text-slate-900 dark:text-white">
+                ملخص الدفع
+            </h2>
+
+            <div class="space-y-3">
+                <div class="flex justify-between">
+                    <span class="text-sm text-slate-600 dark:text-slate-400">
+                        الإجمالي الفرعي
+                    </span>
+                    <span class="font-mono text-sm font-semibold text-slate-900 dark:text-white">
+                        {{ invoice.subtotal }} ر.س
+                    </span>
+                </div>
+
+                {% if invoice.discount > 0 %}
+                <div class="flex justify-between">
+                    <span class="text-sm text-slate-600 dark:text-slate-400">
+                        الخصم
+                    </span>
+                    <span class="font-mono text-sm font-semibold text-red-600 dark:text-red-400">
+                        -{{ invoice.discount }} ر.س
+                    </span>
+                </div>
+                {% endif %}
+
+                <div class="border-t-2 border-slate-200 pt-3 dark:border-slate-700">
+                    <div class="flex justify-between">
+                        <span class="text-base font-semibold text-slate-900 dark:text-white">
+                            الإجمالي
+                        </span>
+                        <span class="font-mono text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                            {{ invoice.total }} ر.س
+                        </span>
+                    </div>
+                </div>
+
+                <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800">
+                    <div class="flex justify-between">
+                        <span class="text-sm text-slate-600 dark:text-slate-400">
+                            المدفوع
+                        </span>
+                        <span class="font-mono text-sm font-semibold text-slate-900 dark:text-white">
+                            {{ invoice.paid_amount }} ر.س
+                        </span>
+                    </div>
+
+                    {% if invoice.change_amount > 0 %}
+                    <div class="mt-2 flex justify-between">
+                        <span class="text-sm text-slate-600 dark:text-slate-400">
+                            الباقي
+                        </span>
+                        <span class="font-mono text-sm font-semibold text-blue-600 dark:text-blue-400">
+                            {{ invoice.change_amount }} ر.س
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+            <h2 class="mb-4 text-lg font-bold text-slate-900 dark:text-white">
+                معلومات إضافية
+            </h2>
+
+            <div class="space-y-3">
+                <div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">
+                        أنشئ بواسطة
+                    </p>
+                    <p class="mt-1 text-sm font-medium text-slate-900 dark:text-white">
+                        {{ invoice.created_by.username }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">
+                        تاريخ الإنشاء
+                    </p>
+                    <p class="mt-1 text-sm font-medium text-slate-900 dark:text-white">
+                        {{ invoice.created_at|date:"Y-m-d H:i:s" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+            <h2 class="mb-4 text-lg font-bold text-slate-900 dark:text-white">
+                إجراءات سريعة
+            </h2>
+
+            <div class="space-y-2">
+                <a href="{% url 'sale-receipt' invoice.pk %}" class="flex items-center gap-3 rounded-lg border-2 border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-all hover:bg-emerald-50 hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-900/20 dark:hover:border-emerald-700">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    طباعة الإيصال
+                </a>
+
+                {% if user.is_staff %}
+                <a href="{% url 'admin:sales_saleinvoice_change' invoice.pk %}" class="flex items-center gap-3 rounded-lg border-2 border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-all hover:bg-emerald-50 hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-900/20 dark:hover:border-emerald-700">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    تعديل الفاتورة
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

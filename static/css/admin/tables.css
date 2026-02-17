@@ -1,0 +1,247 @@
+/*
+==============================================
+Admin Table Styles - Al-Ghars Al-Tayeb CRM
+==============================================
+Modern data table design with hover effects
+Supports: dark mode, sortable columns, responsive
+==============================================
+*/
+
+/* Results Table Container */
+.results {
+    overflow-x: auto;
+    border-radius: 0.75rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    background-color: white;
+}
+
+.dark .results {
+    border-color: #334155;
+    background-color: #0f172a;
+}
+
+.results table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+/* Table Header */
+.results thead th {
+    background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
+    color: #64748b;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 1rem;
+    border-bottom: 2px solid #e2e8f0;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.dark .results thead th {
+    background: linear-gradient(to bottom, #1e293b, #0f172a);
+    color: #94a3b8;
+    border-color: #334155;
+}
+
+.results thead th a {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.2s;
+}
+
+.results thead th a:hover {
+    color: #3b82f6;
+}
+
+.dark .results thead th a:hover {
+    color: #60a5fa;
+}
+
+/* Sort indicators */
+.results thead th.sorted {
+    background: linear-gradient(to bottom, #dbeafe, #bfdbfe);
+}
+
+.dark .results thead th.sorted {
+    background: linear-gradient(to bottom, #1e3a8a, #1e40af);
+}
+
+.results thead th.sorted a {
+    color: #1e40af;
+    font-weight: 700;
+}
+
+.dark .results thead th.sorted a {
+    color: #60a5fa;
+}
+
+/* Sort arrows */
+.results thead th.sorted.ascending a::after {
+    content: ' ↑';
+    font-size: 1rem;
+}
+
+.results thead th.sorted.descending a::after {
+    content: ' ↓';
+    font-size: 1rem;
+}
+
+/* Hide default sort options */
+.results thead th .sortoptions {
+    display: none;
+}
+
+/* Table Body */
+.results tbody td,
+.results tbody th {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.875rem;
+    color: #334155;
+    vertical-align: middle;
+    transition: background-color 0.15s ease;
+}
+
+.dark .results tbody td,
+.dark .results tbody th {
+    border-color: #1e293b;
+    color: #cbd5e1;
+}
+
+/* Fira Code for Data Fields */
+.results td.field-id,
+.results td.field-created_at,
+.results td.field-updated_at,
+.results td.field-quantity,
+.results td.field-quantity_base,
+.results td.field-price,
+.results td.field-cost_price,
+.results td.field-sale_price,
+.results td.field-total,
+.results td.field-barcode,
+.results td.field-sku,
+.results td.field-invoice_number,
+.results th.field-id {
+    font-family: 'Fira Code', monospace;
+    font-variant-numeric: tabular-nums;
+    color: #475569;
+}
+
+.dark .results td.field-id,
+.dark .results td.field-created_at,
+.dark .results td.field-updated_at,
+.dark .results td.field-quantity,
+.dark .results td.field-quantity_base,
+.dark .results td.field-price,
+.dark .results td.field-cost_price,
+.dark .results td.field-sale_price,
+.dark .results td.field-total,
+.dark .results td.field-barcode,
+.dark .results td.field-sku,
+.dark .results td.field-invoice_number,
+.dark .results th.field-id {
+    color: #94a3b8;
+}
+
+/* Row Hover Effect */
+.results tbody tr {
+    transition: all 0.15s ease;
+}
+
+.results tbody tr:hover td,
+.results tbody tr:hover th {
+    background-color: #f8fafc;
+}
+
+.dark .results tbody tr:hover td,
+.dark .results tbody tr:hover th {
+    background-color: #1e293b;
+}
+
+/* Striped rows (optional, can be enabled via class) */
+.results.striped tbody tr:nth-child(even) td {
+    background-color: #f9fafb;
+}
+
+.dark .results.striped tbody tr:nth-child(even) td {
+    background-color: #0f172a;
+}
+
+/* Boolean field styling */
+.results img[alt="True"],
+.results .icon-yes {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-color: #10b981;
+    border-radius: 50%;
+    text-align: center;
+    color: white;
+    line-height: 1.25rem;
+    font-size: 0.75rem;
+}
+
+.results img[alt="False"],
+.results .icon-no {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-color: #ef4444;
+    border-radius: 50%;
+    text-align: center;
+    color: white;
+    line-height: 1.25rem;
+    font-size: 0.75rem;
+}
+
+/* Action links in table */
+.results td a {
+    color: #3b82f6;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.results td a:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+.dark .results td a {
+    color: #60a5fa;
+}
+
+.dark .results td a:hover {
+    color: #3b82f6;
+}
+
+/* Responsive table wrapper */
+@media (max-width: 768px) {
+    .results {
+        border-radius: 0.5rem;
+    }
+
+    .results thead th,
+    .results tbody td {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.8125rem;
+    }
+}
+
+/* Empty state */
+.results tbody tr.empty-row td {
+    padding: 3rem;
+    text-align: center;
+    color: #94a3b8;
+    font-style: italic;
+}
+
+.dark .results tbody tr.empty-row td {
+    color: #64748b;
+}

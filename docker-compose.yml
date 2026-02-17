@@ -1,0 +1,37 @@
+# Al-Ghars Al-Tayeb CRM - Docker Compose Configuration
+# Production setup with SQLite
+
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crm-web
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # SQLite database persistence
+      - ./data:/app/data
+      # Static files (if using whitenoise, this is optional)
+      - ./staticfiles:/app/staticfiles
+    environment:
+      - DEBUG=False
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-django-insecure-change-this-in-production}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      - TIME_ZONE=Asia/Riyadh
+      - LANGUAGE_CODE=ar
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  data:
+    driver: local

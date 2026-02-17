@@ -1,0 +1,65 @@
+{% extends "admin/base.html" %}
+{% load i18n admin_urls static %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">
+        الرئيسية
+    </a>
+    &rsaquo;
+    <a href="{% url 'admin:app_list' app_label=opts.app_label %}">
+        {{ opts.app_config.verbose_name }}
+    </a>
+    &rsaquo;
+    <a href="{% url opts|admin_urlname:'changelist' %}">
+        {{ opts.verbose_name_plural|capfirst }}
+    </a>
+    &rsaquo;
+    <a href="{% url opts|admin_urlname:'change' object.pk|admin_urlquote %}">
+        {{ object|truncatewords:"18" }}
+    </a>
+    &rsaquo;
+    حذف
+</div>
+{% endblock %}
+
+{% block content %}
+<div
+    class="max-w-2xl mx-auto mt-8 bg-white dark:bg-slate-900 rounded-lg shadow-lg border border-slate-200 dark:border-slate-800 p-8 text-center">
+    <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 dark:bg-red-900/30 mb-6">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-600 dark:text-red-500" fill="none"
+            viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+    </div>
+
+    <h2 class="text-2xl font-bold mb-2 text-slate-900 dark:text-white">
+        هل أنت متأكد؟
+    </h2>
+    <p class="mb-6 text-slate-600 dark:text-slate-400">
+        هل أنت متأكد من حذف
+        {{ opts.verbose_name }}
+        "{{ object }}"؟
+        سيتم حذف جميع العناصر المرتبطة التالية:
+    </p>
+
+    <div
+        class="text-left bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border border-slate-200 dark:border-slate-700 mb-8 max-h-60 overflow-y-auto">
+        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-700 dark:text-slate-300">
+            {{ deleted_objects|unordered_list }}
+        </ul>
+    </div>
+
+    <form method="post">{% csrf_token %}
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+            <a href="#" onclick="window.history.back(); return false;"
+                class="px-6 py-3 bg-white border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500 transition-colors w-full sm:w-auto">
+                لا، أعدني للخلف
+            </a>
+            <input type="submit" value="نعم، أنا متأكد"
+                class="px-6 py-3 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 cursor-pointer border-none transition-colors w-full sm:w-auto">
+        </div>
+    </form>
+</div>
+{% endblock %}

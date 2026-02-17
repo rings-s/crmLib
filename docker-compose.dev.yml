@@ -1,0 +1,27 @@
+# Al-Ghars Al-Tayeb CRM - Development Docker Compose
+# For local development with hot reload
+
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crm-dev
+    command: python manage.py runserver 0.0.0.0:8000
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount source code for hot reload
+      - .:/app
+      # Persist database
+      - ./data:/app/data
+    environment:
+      - DEBUG=True
+      - DJANGO_SECRET_KEY=dev-secret-key-not-for-production
+      - ALLOWED_HOSTS=*
+      - TIME_ZONE=Asia/Riyadh
+      - LANGUAGE_CODE=ar
+    stdin_open: true
+    tty: true

@@ -1,0 +1,182 @@
+{% comment %}
+==============================================
+Button Components - Al-Ghars Al-Tayeb CRM
+==============================================
+Professional button variants with refined aesthetics
+Supports: dark mode, RTL, loading states, sizes
+==============================================
+{% endcomment %}
+
+{% comment %}
+Usage:
+{% include "components/buttons.html" with btn_type="primary" btn_size="md" btn_label="Save" %}
+{% include "components/buttons.html" with btn_type="danger" btn_size="sm" btn_label="Delete" btn_disabled=True %}
+{% endcomment %}
+
+{% load i18n %}
+
+{# Button Base Classes - Shared across all variants #}
+{% with base_classes="inline-flex items-center justify-center font-medium cursor-pointer transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-slate-900 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none" %}
+
+{# Size Variants #}
+{% if btn_size == "xs" %}
+  {% with size_classes="px-2.5 py-1.5 text-xs rounded-md gap-1.5" %}{% endwith %}
+{% elif btn_size == "sm" %}
+  {% with size_classes="px-3 py-2 text-sm rounded-lg gap-2" %}{% endwith %}
+{% elif btn_size == "lg" %}
+  {% with size_classes="px-6 py-3.5 text-base rounded-xl gap-2.5" %}{% endwith %}
+{% elif btn_size == "xl" %}
+  {% with size_classes="px-8 py-4 text-lg rounded-xl gap-3" %}{% endwith %}
+{% else %}
+  {% with size_classes="px-4 py-2.5 text-sm rounded-lg gap-2" %}{% endwith %}
+{% endif %}
+
+{# Type Variants with Refined Colors #}
+{% if btn_type == "primary" %}
+  <button type="{{ btn_button_type|default:'button' }}"
+          class="{{ base_classes }} {{ size_classes|default:'px-4 py-2.5 text-sm rounded-lg gap-2' }}
+                 bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25
+                 hover:shadow-lg hover:shadow-amber-500/40 hover:from-amber-600 hover:to-orange-700
+                 active:scale-[0.98] focus:ring-amber-500
+                 dark:from-amber-600 dark:to-orange-700 dark:shadow-amber-600/20"
+          {% if btn_disabled %}disabled{% endif %}
+          {% if btn_id %}id="{{ btn_id }}"{% endif %}
+          {% if btn_name %}name="{{ btn_name }}"{% endif %}
+          {% if btn_value %}value="{{ btn_value }}"{% endif %}
+          {% if btn_aria_label %}aria-label="{{ btn_aria_label }}"{% endif %}>
+    {% if btn_icon_left %}<span class="icon-left">{{ btn_icon_left }}</span>{% endif %}
+    <span>{{ btn_label|default:"زر" }}</span>
+    {% if btn_icon_right %}<span class="icon-right">{{ btn_icon_right }}</span>{% endif %}
+    {% if btn_loading %}
+      <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+    {% endif %}
+  </button>
+
+{% elif btn_type == "secondary" %}
+  <button type="{{ btn_button_type|default:'button' }}"
+          class="{{ base_classes }} {{ size_classes|default:'px-4 py-2.5 text-sm rounded-lg gap-2' }}
+                 bg-white text-slate-700 border border-slate-200 shadow-sm
+                 hover:bg-slate-50 hover:border-slate-300 hover:shadow-md
+                 active:scale-[0.98] focus:ring-slate-500
+                 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700
+                 dark:hover:bg-slate-700 dark:hover:border-slate-600"
+          {% if btn_disabled %}disabled{% endif %}
+          {% if btn_id %}id="{{ btn_id }}"{% endif %}
+          {% if btn_name %}name="{{ btn_name }}"{% endif %}
+          {% if btn_value %}value="{{ btn_value }}"{% endif %}
+          {% if btn_aria_label %}aria-label="{{ btn_aria_label }}"{% endif %}>
+    {% if btn_icon_left %}<span class="icon-left">{{ btn_icon_left }}</span>{% endif %}
+    <span>{{ btn_label|default:"زر" }}</span>
+    {% if btn_icon_right %}<span class="icon-right">{{ btn_icon_right }}</span>{% endif %}
+    {% if btn_loading %}
+      <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+    {% endif %}
+  </button>
+
+{% elif btn_type == "success" %}
+  <button type="{{ btn_button_type|default:'button' }}"
+          class="{{ base_classes }} {{ size_classes|default:'px-4 py-2.5 text-sm rounded-lg gap-2' }}
+                 bg-gradient-to-br from-emerald-500 to-green-600 text-white shadow-md shadow-emerald-500/25
+                 hover:shadow-lg hover:shadow-emerald-500/40 hover:from-emerald-600 hover:to-green-700
+                 active:scale-[0.98] focus:ring-emerald-500"
+          {% if btn_disabled %}disabled{% endif %}
+          {% if btn_id %}id="{{ btn_id }}"{% endif %}
+          {% if btn_name %}name="{{ btn_name }}"{% endif %}
+          {% if btn_value %}value="{{ btn_value }}"{% endif %}
+          {% if btn_aria_label %}aria-label="{{ btn_aria_label }}"{% endif %}>
+    {% if btn_icon_left %}<span class="icon-left">{{ btn_icon_left }}</span>{% endif %}
+    <span>{{ btn_label|default:"زر" }}</span>
+    {% if btn_icon_right %}<span class="icon-right">{{ btn_icon_right }}</span>{% endif %}
+    {% if btn_loading %}
+      <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+    {% endif %}
+  </button>
+
+{% elif btn_type == "danger" %}
+  <button type="{{ btn_button_type|default:'button' }}"
+          class="{{ base_classes }} {{ size_classes|default:'px-4 py-2.5 text-sm rounded-lg gap-2' }}
+                 bg-gradient-to-br from-red-500 to-rose-600 text-white shadow-md shadow-red-500/25
+                 hover:shadow-lg hover:shadow-red-500/40 hover:from-red-600 hover:to-rose-700
+                 active:scale-[0.98] focus:ring-red-500"
+          {% if btn_disabled %}disabled{% endif %}
+          {% if btn_id %}id="{{ btn_id }}"{% endif %}
+          {% if btn_name %}name="{{ btn_name }}"{% endif %}
+          {% if btn_value %}value="{{ btn_value }}"{% endif %}
+          {% if btn_aria_label %}aria-label="{{ btn_aria_label }}"{% endif %}>
+    {% if btn_icon_left %}<span class="icon-left">{{ btn_icon_left }}</span>{% endif %}
+    <span>{{ btn_label|default:"زر" }}</span>
+    {% if btn_icon_right %}<span class="icon-right">{{ btn_icon_right }}</span>{% endif %}
+    {% if btn_loading %}
+      <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+    {% endif %}
+  </button>
+
+{% elif btn_type == "ghost" %}
+  <button type="{{ btn_button_type|default:'button' }}"
+          class="{{ base_classes }} {{ size_classes|default:'px-4 py-2.5 text-sm rounded-lg gap-2' }}
+                 bg-transparent text-slate-600
+                 hover:bg-slate-100 hover:text-slate-900
+                 active:scale-[0.98] focus:ring-slate-500
+                 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+          {% if btn_disabled %}disabled{% endif %}
+          {% if btn_id %}id="{{ btn_id }}"{% endif %}
+          {% if btn_name %}name="{{ btn_name }}"{% endif %}
+          {% if btn_value %}value="{{ btn_value }}"{% endif %}
+          {% if btn_aria_label %}aria-label="{{ btn_aria_label }}"{% endif %}>
+    {% if btn_icon_left %}<span class="icon-left">{{ btn_icon_left }}</span>{% endif %}
+    <span>{{ btn_label|default:"زر" }}</span>
+    {% if btn_icon_right %}<span class="icon-right">{{ btn_icon_right }}</span>{% endif %}
+    {% if btn_loading %}
+      <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+    {% endif %}
+  </button>
+
+{% elif btn_type == "link" %}
+  <button type="{{ btn_button_type|default:'button' }}"
+          class="{{ base_classes }} {{ size_classes|default:'px-4 py-2.5 text-sm rounded-lg gap-2' }}
+                 text-amber-600 underline-offset-4 hover:underline
+                 focus:ring-amber-500 dark:text-amber-500"
+          {% if btn_disabled %}disabled{% endif %}
+          {% if btn_id %}id="{{ btn_id }}"{% endif %}
+          {% if btn_name %}name="{{ btn_name }}"{% endif %}
+          {% if btn_value %}value="{{ btn_value }}"{% endif %}
+          {% if btn_aria_label %}aria-label="{{ btn_aria_label }}"{% endif %}>
+    {% if btn_icon_left %}<span class="icon-left">{{ btn_icon_left }}</span>{% endif %}
+    <span>{{ btn_label|default:"زر" }}</span>
+    {% if btn_icon_right %}<span class="icon-right">{{ btn_icon_right }}</span>{% endif %}
+  </button>
+
+{% else %}
+  {# Default to primary if no type specified #}
+  <button type="{{ btn_button_type|default:'button' }}"
+          class="{{ base_classes }} {{ size_classes|default:'px-4 py-2.5 text-sm rounded-lg gap-2' }}
+                 bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25
+                 hover:shadow-lg hover:shadow-amber-500/40 hover:from-amber-600 hover:to-orange-700
+                 active:scale-[0.98] focus:ring-amber-500"
+          {% if btn_disabled %}disabled{% endif %}
+          {% if btn_id %}id="{{ btn_id }}"{% endif %}
+          {% if btn_name %}name="{{ btn_name }}"{% endif %}
+          {% if btn_value %}value="{{ btn_value }}"{% endif %}
+          {% if btn_aria_label %}aria-label="{{ btn_aria_label }}"{% endif %}>
+    {% if btn_icon_left %}<span class="icon-left">{{ btn_icon_left }}</span>{% endif %}
+    <span>{{ btn_label|default:"زر" }}</span>
+    {% if btn_icon_right %}<span class="icon-right">{{ btn_icon_right }}</span>{% endif %}
+  </button>
+{% endif %}
+
+{% endwith %}

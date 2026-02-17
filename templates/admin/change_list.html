@@ -1,0 +1,325 @@
+{% extends "admin/base.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block extrastyle %}
+{{ block.super }}
+{% if cl.formset %}
+<style>
+    #changelist table input {
+        width: 100%;
+    }
+</style>
+{% endif %}
+<style>
+    /* Enhanced Filter Panel with Toggle */
+    #changelist-filter {
+        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    }
+
+    /* Filter Toggle Button */
+    .filter-toggle-btn {
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .filter-toggle-btn:hover {
+        transform: scale(1.02);
+    }
+
+    .filter-toggle-btn:active {
+        transform: scale(0.98);
+    }
+
+    .filter-toggle-icon {
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .filter-collapsed .filter-toggle-icon {
+        transform: rotate(-90deg);
+    }
+
+    /* Collapsible Filter Options */
+    .filter-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        max-height: 1000px;
+        overflow: hidden;
+        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+        opacity: 1;
+    }
+
+    .filter-collapsed .filter-options {
+        max-height: 0;
+        opacity: 0;
+    }
+
+    .filter-item {
+        min-width: 200px;
+        flex: 1;
+        animation: filterSlideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes filterSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .filter-item h3 {
+        margin-top: 0 !important;
+        margin-bottom: 12px !important;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #64748b;
+    }
+
+    .dark .filter-item h3 {
+        color: #94a3b8;
+    }
+
+    .filter-item ul {
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .filter-item li {
+        display: inline-block;
+        margin: 0;
+    }
+
+    .filter-item li a {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 10px;
+        background-color: #f1f5f9;
+        color: #334155;
+        text-decoration: none;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: 2px solid #e2e8f0;
+    }
+
+    .dark .filter-item li a {
+        background-color: #334155;
+        color: #cbd5e1;
+        border-color: #475569;
+    }
+
+    .filter-item li.selected a {
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        color: white;
+        font-weight: 700;
+        border-color: #3b82f6;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .dark .filter-item li.selected a {
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        border-color: #2563eb;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    .filter-item li a:hover {
+        background-color: #e2e8f0;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+        border-color: #cbd5e1;
+    }
+
+    .dark .filter-item li a:hover {
+        background-color: #475569;
+        border-color: #64748b;
+    }
+
+    .filter-item li.selected a:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+    }
+
+    /* Filter Badge Count */
+    .filter-count-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.5rem;
+        height: 1.5rem;
+        padding: 0 0.375rem;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 700;
+        margin-left: 0.5rem;
+    }
+
+    .dark .filter-count-badge {
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+    }
+
+    /* Clear Filters Button Enhancement */
+    #changelist-filter-clear a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        background-color: #fef2f2;
+        color: #dc2626;
+        font-weight: 600;
+        border: 2px solid #fecaca;
+        transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dark #changelist-filter-clear a {
+        background-color: #450a0a;
+        color: #fca5a5;
+        border-color: #7f1d1d;
+    }
+
+    #changelist-filter-clear a:hover {
+        background-color: #fee2e2;
+        border-color: #fca5a5;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(220, 38, 38, 0.2);
+    }
+
+    .dark #changelist-filter-clear a:hover {
+        background-color: #7f1d1d;
+        border-color: #991b1b;
+    }
+
+    /* Smooth transitions for all filter interactions */
+    * {
+        transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+</style>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} change-list{% endblock %}
+
+{% block content %}
+<div id="content-main" class="w-full">
+    {% block object-tools %}
+    <ul class="object-tools">
+        {% block object-tools-items %}
+        {% change_list_object_tools %}
+        {% endblock %}
+    </ul>
+    {% endblock %}
+
+    {% if cl.formset and cl.formset.errors %}
+    <p class="errornote p-4 mb-4 bg-red-50 text-red-800 rounded border border-red-200">
+        {% if cl.formset.total_error_count == 1 %}يرجى تصحيح الخطأ أدناه.{% else %}يرجى تصحيح الأخطاء أدناه.{% endif %}
+    </p>
+    {{ cl.formset.non_form_errors }}
+    {% endif %}
+
+    <div class="module{% if cl.has_filters %} filtered{% endif %} flex flex-col gap-6" id="changelist">
+
+        {% if cl.has_filters %}
+        <div id="changelist-filter"
+            class="w-full bg-white dark:bg-slate-900 rounded-xl shadow-lg border-2 border-slate-200 dark:border-slate-700 p-6 transition-shadow hover:shadow-xl">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-slate-100 dark:border-slate-800 pb-4">
+                <div class="filter-toggle-btn flex items-center gap-3" onclick="toggleAdminFilters()">
+                    <svg class="filter-toggle-icon h-6 w-6 text-blue-600 dark:text-blue-400 transition-transform" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                            d="M19 9l-7 7-7-7" />
+                    </svg>
+                    <h2 class="text-xl font-bold m-0 flex items-center gap-2 text-slate-900 dark:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600 dark:text-blue-400" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        الفلاتر
+                        {% if cl.has_active_filters %}
+                        <span class="filter-count-badge">{{ cl.filter_specs|length }}</span>
+                        {% endif %}
+                    </h2>
+                </div>
+                {% if cl.has_active_filters %}
+                <h3 id="changelist-filter-clear" class="m-0">
+                    <a href="{{ cl.clear_all_filters_qs }}">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                        <span>مسح جميع الفلاتر</span>
+                    </a>
+                </h3>
+                {% endif %}
+            </div>
+            <div class="filter-options">
+                {% for spec in cl.filter_specs %}
+                <div class="filter-item">
+                    {% admin_list_filter cl spec %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div
+            class="flex-1 w-full min-w-0 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 p-4">
+            {% search_form cl %}
+
+            {% if cl.date_hierarchy %}
+            <div class="mb-4">{% date_hierarchy cl %}</div>
+            {% endif %}
+
+            <form id="changelist-form" method="post" {% if cl.formset and cl.formset.is_multipart %}
+                enctype="multipart/form-data" {% endif %} novalidate>
+                {% csrf_token %}
+                {% if cl.formset %}
+                <div>{{ cl.formset.management_form }}</div>
+                {% endif %}
+
+                {% result_list cl %}
+
+                {% if action_form and actions_on_bottom and cl.show_admin_actions %}
+                <div class="mt-4 p-4 bg-slate-50 dark:bg-slate-800 rounded">
+                    {% admin_actions %}
+                </div>
+                {% endif %}
+
+                {% pagination cl %}
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// Toggle admin filters panel
+function toggleAdminFilters() {
+    const filterPanel = document.getElementById('changelist-filter');
+    filterPanel.classList.toggle('filter-collapsed');
+
+    // Save collapsed state to localStorage
+    const isCollapsed = filterPanel.classList.contains('filter-collapsed');
+    localStorage.setItem('adminFiltersCollapsed', isCollapsed);
+}
+
+// Restore collapsed state on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const isCollapsed = localStorage.getItem('adminFiltersCollapsed') === 'true';
+    if (isCollapsed) {
+        document.getElementById('changelist-filter')?.classList.add('filter-collapsed');
+    }
+});
+</script>
+{% endblock %}

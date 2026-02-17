@@ -1,0 +1,667 @@
+{% extends "admin/change_list.html" %}
+{% load i18n static %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    /* Stock Move List Enhancements */
+    .stock-move-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+    }
+
+    .dark .stock-move-header {
+        background: linear-gradient(135deg, #4c63d2 0%, #5a3a82 100%);
+    }
+
+    .stock-move-header h1 {
+        color: white !important;
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .stock-move-header p {
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    /* Stats Cards */
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .dark .stat-card {
+        background: #1e293b;
+        border-color: #334155;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .dark .stat-card:hover {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .dark .stat-label {
+        color: #94a3b8;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1;
+    }
+
+    .dark .stat-value {
+        color: #f1f5f9;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon svg {
+        width: 24px;
+        height: 24px;
+        color: white;
+    }
+
+    .stat-icon.purchase {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .stat-icon.sale {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    .stat-icon.adjustment {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .stat-icon.return {
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    }
+
+    /* Enhanced Table */
+    #result_list {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    #result_list thead th {
+        background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
+        border-bottom: 2px solid #e2e8f0;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-size: 0.75rem;
+        color: #475569;
+        padding: 1rem 0.75rem;
+    }
+
+    .dark #result_list thead th {
+        background: linear-gradient(to bottom, #1e293b, #0f172a);
+        border-bottom-color: #334155;
+        color: #cbd5e1;
+    }
+
+    #result_list tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    #result_list tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .dark #result_list tbody tr:hover {
+        background-color: #1e293b;
+    }
+
+    #result_list tbody td {
+        padding: 1rem 0.75rem;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    .dark #result_list tbody td {
+        border-bottom-color: #1e293b;
+    }
+
+    /* Column specific styling */
+    #result_list tbody td:first-child {
+        font-weight: 500;
+    }
+
+    #result_list tbody td:nth-child(2) {
+        /* Movement type badge column */
+        text-align: left;
+    }
+
+    #result_list tbody td:nth-child(3) {
+        /* Quantity display column */
+        text-align: left;
+    }
+
+    #result_list tbody td:nth-child(4) {
+        /* Unit price column */
+        text-align: right;
+    }
+
+    #result_list tbody td:nth-child(5) {
+        /* Reference column */
+        max-width: 250px;
+    }
+
+    #result_list tbody td:nth-child(6) {
+        /* Date column */
+        white-space: nowrap;
+    }
+
+    /* Movement Type Badges */
+    .badge {
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .badge-success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .dark .badge-success {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+    }
+
+    .badge-info {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .dark .badge-info {
+        background: rgba(59, 130, 246, 0.2);
+        color: #60a5fa;
+    }
+
+    .badge-warning {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .dark .badge-warning {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fbbf24;
+    }
+
+    .badge-primary {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .dark .badge-primary {
+        background: rgba(139, 92, 246, 0.2);
+        color: #a78bfa;
+    }
+
+    .badge-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .dark .badge-danger {
+        background: rgba(239, 68, 68, 0.2);
+        color: #f87171;
+    }
+
+    /* Enhanced Filter Panel with Toggle */
+    #changelist-filter {
+        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        background: white;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dark #changelist-filter {
+        background: #0f172a;
+        border-color: #334155;
+    }
+
+    /* Filter Toggle Button */
+    .filter-toggle-btn {
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .dark .filter-toggle-btn {
+        border-bottom-color: #334155;
+    }
+
+    .filter-toggle-btn:hover {
+        transform: scale(1.02);
+    }
+
+    .filter-toggle-icon {
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .filter-collapsed .filter-toggle-icon {
+        transform: rotate(-90deg);
+    }
+
+    /* Collapsible Filter Options */
+    .filter-options {
+        max-height: 1000px;
+        overflow: hidden;
+        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+        opacity: 1;
+    }
+
+    .filter-collapsed .filter-options {
+        max-height: 0;
+        opacity: 0;
+    }
+
+    #changelist-filter h2 {
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 1.125rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .dark #changelist-filter h2 {
+        color: #f1f5f9;
+    }
+
+    #changelist-filter h3 {
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin: 1.5rem 0 0.75rem 0;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .dark #changelist-filter h3 {
+        color: #94a3b8;
+        border-bottom-color: #334155;
+    }
+
+    #changelist-filter ul {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0;
+    }
+
+    #changelist-filter li {
+        margin: 0.25rem 0;
+    }
+
+    #changelist-filter a {
+        color: #64748b;
+        text-decoration: none;
+        display: inline-block;
+        padding: 0.5rem 0.875rem;
+        border-radius: 8px;
+        transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: 2px solid transparent;
+        font-weight: 500;
+        font-size: 0.8125rem;
+    }
+
+    .dark #changelist-filter a {
+        color: #94a3b8;
+    }
+
+    #changelist-filter a:hover {
+        background: #f8fafc;
+        color: #3b82f6;
+        border-color: #dbeafe;
+        transform: translateY(-1px);
+    }
+
+    .dark #changelist-filter a:hover {
+        background: #1e293b;
+        color: #60a5fa;
+        border-color: #1e40af;
+    }
+
+    #changelist-filter .selected a {
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        color: white;
+        font-weight: 700;
+        border-color: #3b82f6;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .dark #changelist-filter .selected a {
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        border-color: #2563eb;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    #changelist-filter .selected a:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+    }
+
+    /* Search Bar Enhancement */
+    #changelist-search {
+        margin-bottom: 2rem;
+    }
+
+    #searchbar {
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+    }
+
+    .dark #searchbar {
+        background: #1e293b;
+        border-color: #334155;
+        color: #f1f5f9;
+    }
+
+    #searchbar:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        outline: none;
+    }
+
+    .dark #searchbar:focus {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+    }
+
+    /* Pagination Enhancement */
+    .paginator {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    .dark .paginator {
+        background: #1e293b;
+        border-color: #334155;
+    }
+
+    .paginator a {
+        color: #3b82f6;
+        text-decoration: none;
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .dark .paginator a {
+        color: #60a5fa;
+    }
+
+    .paginator a:hover {
+        background: #eff6ff;
+    }
+
+    .dark .paginator a:hover {
+        background: rgba(59, 130, 246, 0.2);
+    }
+
+    /* Date Hierarchy Enhancement */
+    .xfull {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    .dark .xfull {
+        background: #1e293b;
+        border-color: #334155;
+    }
+
+    .xfull a {
+        color: #3b82f6;
+        text-decoration: none;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+    }
+
+    .dark .xfull a {
+        color: #60a5fa;
+    }
+
+    .xfull a:hover {
+        background: #eff6ff;
+    }
+
+    .dark .xfull a:hover {
+        background: rgba(59, 130, 246, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content_title %}
+<div class="stock-move-header">
+    <h1>
+        <svg style="width: 32px; height: 32px; display: inline-block; vertical-align: middle; margin-right: 0.5rem;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        سجل حركات المخزون
+    </h1>
+    <p>سجل تدقيق كامل لجميع عمليات المخزون</p>
+</div>
+
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-icon purchase">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+        </div>
+        <div class="stat-label">المشتريات</div>
+        <div class="stat-value">{{ purchase_count|default:0 }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon sale">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+        </div>
+        <div class="stat-label">المبيعات</div>
+        <div class="stat-value">{{ sale_count|default:0 }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon adjustment">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+        </div>
+        <div class="stat-label">التعديلات</div>
+        <div class="stat-value">{{ adjustment_count|default:0 }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon return">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+            </svg>
+        </div>
+        <div class="stat-label">المرتجعات</div>
+        <div class="stat-value">{{ return_count|default:0 }}</div>
+    </div>
+</div>
+
+<!-- Info Notice -->
+<div style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-left: 4px solid #3b82f6; border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 2rem; display: flex; align-items: start; gap: 1rem;">
+    <svg style="width: 24px; height: 24px; color: #3b82f6; flex-shrink: 0; margin-top: 0.125rem;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <div>
+        <div style="font-weight: 600; color: #1e40af; margin-bottom: 0.25rem;">
+            سجل التدقيق - للقراءة فقط
+        </div>
+        <div style="font-size: 0.875rem; color: #1e40af;">
+            يتم إنشاء حركات المخزون تلقائياً بواسطة النظام ولا يمكن إنشاؤها أو تعديلها أو حذفها يدوياً. هذا يضمن سلامة البيانات ويوفر سجل تدقيق كامل لجميع عمليات المخزون.
+        </div>
+    </div>
+</div>
+
+<style>
+    .dark div[style*="background: linear-gradient(135deg, #eff6ff"] {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(37, 99, 235, 0.1) 100%) !important;
+        border-left-color: #60a5fa !important;
+    }
+    .dark div[style*="background: linear-gradient(135deg, #eff6ff"] svg {
+        color: #60a5fa !important;
+    }
+    .dark div[style*="background: linear-gradient(135deg, #eff6ff"] div[style*="color: #1e40af"] {
+        color: #93c5fd !important;
+    }
+</style>
+{% endblock %}
+
+{% block result_list %}
+{{ block.super }}
+{% endblock %}
+
+{% block extrajs %}
+{{ block.super }}
+<script>
+// Toggle stock move filters panel
+function toggleStockMoveFilters() {
+    const filterPanel = document.getElementById('changelist-filter');
+    if (filterPanel) {
+        filterPanel.classList.toggle('filter-collapsed');
+
+        // Save collapsed state to localStorage
+        const isCollapsed = filterPanel.classList.contains('filter-collapsed');
+        localStorage.setItem('stockMoveFiltersCollapsed', isCollapsed);
+    }
+}
+
+// Restore collapsed state on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const filterPanel = document.getElementById('changelist-filter');
+    if (filterPanel) {
+        const isCollapsed = localStorage.getItem('stockMoveFiltersCollapsed') === 'true';
+        if (isCollapsed) {
+            filterPanel.classList.add('filter-collapsed');
+        }
+
+        // Add toggle button if it doesn't exist
+        const existingToggle = filterPanel.querySelector('.filter-toggle-btn');
+        if (!existingToggle) {
+            const h2 = filterPanel.querySelector('h2');
+            if (h2) {
+                // Wrap h2 content in toggle button
+                const toggleBtn = document.createElement('div');
+                toggleBtn.className = 'filter-toggle-btn';
+                toggleBtn.onclick = toggleStockMoveFilters;
+
+                // Add chevron icon
+                const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                icon.setAttribute('class', 'filter-toggle-icon');
+                icon.setAttribute('width', '24');
+                icon.setAttribute('height', '24');
+                icon.setAttribute('fill', 'none');
+                icon.setAttribute('viewBox', '0 0 24 24');
+                icon.setAttribute('stroke', 'currentColor');
+                icon.style.color = '#3b82f6';
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('stroke-linecap', 'round');
+                path.setAttribute('stroke-linejoin', 'round');
+                path.setAttribute('stroke-width', '2.5');
+                path.setAttribute('d', 'M19 9l-7 7-7-7');
+                icon.appendChild(path);
+
+                // Move h2 into toggle button
+                h2.insertBefore(icon, h2.firstChild);
+                h2.parentNode.insertBefore(toggleBtn, h2);
+                toggleBtn.appendChild(h2);
+
+                // Wrap all filter content in filter-options div
+                const filterOptions = document.createElement('div');
+                filterOptions.className = 'filter-options';
+
+                let nextElement = toggleBtn.nextElementSibling;
+                while (nextElement) {
+                    const current = nextElement;
+                    nextElement = nextElement.nextElementSibling;
+                    filterOptions.appendChild(current);
+                }
+
+                filterPanel.appendChild(filterOptions);
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

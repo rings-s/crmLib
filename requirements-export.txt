@@ -1,0 +1,4 @@
+# Optional dependencies for Excel export functionality
+# Install with: pip install -r requirements-export.txt
+
+openpyxl>=3.1.2

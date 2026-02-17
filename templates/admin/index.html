@@ -1,0 +1,214 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block content_title %}
+<div class="mb-2">
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-white">
+        مرحباً، {{ user.get_full_name|default:user.username }}
+    </h1>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        لوحة التحكم - نظام إدارة الغرس الطيب
+    </p>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Quick Actions -->
+<div class="quick-actions mb-8">
+    <a href="{% url 'admin:catalog_product_add' %}" class="quick-action-card group">
+        <div class="quick-action-icon">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+        </div>
+        <span class="quick-action-label">إضافة منتج</span>
+    </a>
+
+    <a href="{% url 'pos' %}" class="quick-action-card group">
+        <div class="quick-action-icon">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+        </div>
+        <span class="quick-action-label">نقطة البيع</span>
+    </a>
+
+    <a href="{% url 'stock-list' %}" class="quick-action-card group">
+        <div class="quick-action-icon">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+        </div>
+        <span class="quick-action-label">المخزون</span>
+    </a>
+
+    <a href="{% url 'admin:catalog_product_changelist' %}" class="quick-action-card group">
+        <div class="quick-action-icon">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+        </div>
+        <span class="quick-action-label">جميع المنتجات</span>
+    </a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="dashboard-grid">
+    <!-- Total Sales Today -->
+    <div class="stat-card primary">
+        <div class="stat-card-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
+        <div class="stat-card-label">مبيعات اليوم</div>
+        <div class="stat-card-value">{{ today_sales_count|default:0 }}</div>
+        <div class="stat-card-change positive">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            <span>{{ today_sales_revenue|default:"0.00" }}</span>
+        </div>
+    </div>
+
+    <!-- Low Stock Items -->
+    <div class="stat-card warning">
+        <div class="stat-card-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+        </div>
+        <div class="stat-card-label">منتجات منخفضة</div>
+        <div class="stat-card-value">{{ low_stock_count|default:0 }}</div>
+        {% if low_stock_count %}
+        <a href="{% url 'stock-list' %}?status=low" class="mt-2 text-sm font-medium text-amber-600 hover:text-amber-700 dark:text-amber-500">
+            عرض التفاصيل ←
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Total Products -->
+    <div class="stat-card success">
+        <div class="stat-card-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+        </div>
+        <div class="stat-card-label">إجمالي المنتجات</div>
+        <div class="stat-card-value">{{ total_products|default:0 }}</div>
+        <div class="stat-card-change positive">
+            <span>في المخزون</span>
+        </div>
+    </div>
+
+    <!-- This Month Revenue -->
+    <div class="stat-card danger">
+        <div class="stat-card-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+        </div>
+        <div class="stat-card-label">إيرادات الشهر</div>
+        <div class="stat-card-value">{{ month_revenue|default:"0" }}</div>
+        <div class="stat-card-change positive">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            <span>هذا الشهر</span>
+        </div>
+    </div>
+</div>
+
+<!-- Two Column Layout for Activity and Recent -->
+<div class="mt-8 grid gap-6 lg:grid-cols-2">
+    <!-- Recent Activity Timeline -->
+    <div class="activity-timeline">
+        <h2>النشاطات الأخيرة</h2>
+
+        {% if recent_activities %}
+            {% for activity in recent_activities %}
+            <div class="activity-item">
+                <div class="activity-time">{{ activity.timestamp|timesince }}</div>
+                <div class="activity-content">{{ activity.description_ar }}</div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="activity-item">
+                <div class="activity-time">الآن</div>
+                <div class="activity-content">لا توجد نشاطات حديثة</div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Top Selling Products -->
+    <div class="module">
+        <h2>المنتجات الأكثر مبيعاً</h2>
+
+        {% if top_products %}
+        <table>
+            <thead>
+                <tr>
+                    <th>المنتج</th>
+                    <th>الكمية</th>
+                    <th>الإيرادات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in top_products %}
+                <tr>
+                    <td>
+                        <a href="{% url 'admin:catalog_product_change' product.id %}">
+                            {{ product.name }}
+                        </a>
+                    </td>
+                    <td>{{ product.total_sold|default:0 }}</td>
+                    <td class="font-mono">{{ product.revenue|default:"0.00" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="p-8 text-center">
+            <p class="text-sm italic text-slate-500 dark:text-slate-400">
+                لا توجد بيانات مبيعات متاحة
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Django's Default App List (if needed) -->
+{% if app_list %}
+<div class="mt-8">
+    <h2 class="mb-4 text-xl font-semibold text-slate-900 dark:text-white">إدارة التطبيقات</h2>
+
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {% for app in app_list %}
+        <div class="module">
+            <h2>{{ app.name }}</h2>
+            <table>
+                <tbody>
+                    {% for model in app.models %}
+                    <tr>
+                        <td>
+                            {% if model.admin_url %}
+                                <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                            {% else %}
+                                {{ model.name }}
+                            {% endif %}
+                        </td>
+                        <td class="text-right text-xs">
+                            {% if model.add_url %}
+                                <a href="{{ model.add_url }}" class="text-emerald-600 hover:text-emerald-700 dark:text-emerald-500">+ إضافة</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

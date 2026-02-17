@@ -1,0 +1,237 @@
+{% comment %}
+==============================================
+Form Components - Al-Ghars Al-Tayeb CRM
+==============================================
+Professional form inputs with refined aesthetics
+Supports: dark mode, RTL, validation states, help text
+==============================================
+{% endcomment %}
+
+{% comment %}
+Usage:
+{% include "components/forms.html" with input_type="text" input_name="username" input_label="Username" %}
+{% include "components/forms.html" with input_type="select" input_name="status" input_label="Status" input_options=options %}
+{% endcomment %}
+
+{% load i18n %}
+
+{% if input_type == "text" or input_type == "email" or input_type == "password" or input_type == "number" or input_type == "tel" or input_type == "url" %}
+  {# Text Input with refined styling #}
+  <div class="form-group {% if input_class %}{{ input_class }}{% endif %}">
+    {% if input_label %}
+    <label for="{{ input_id|default:input_name }}" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+      {{ input_label }}
+      {% if input_required %}<span class="text-red-500">*</span>{% endif %}
+    </label>
+    {% endif %}
+
+    <div class="relative">
+      {% if input_icon_left %}
+      <div class="pointer-events-none absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400">
+        {{ input_icon_left }}
+      </div>
+      {% endif %}
+
+      <input
+        type="{{ input_type|default:'text' }}"
+        id="{{ input_id|default:input_name }}"
+        name="{{ input_name }}"
+        value="{{ input_value|default:'' }}"
+        placeholder="{{ input_placeholder|default:'' }}"
+        {% if input_required %}required{% endif %}
+        {% if input_disabled %}disabled{% endif %}
+        {% if input_readonly %}readonly{% endif %}
+        {% if input_min %}min="{{ input_min }}"{% endif %}
+        {% if input_max %}max="{{ input_max }}"{% endif %}
+        {% if input_step %}step="{{ input_step }}"{% endif %}
+        {% if input_pattern %}pattern="{{ input_pattern }}"{% endif %}
+        {% if input_autocomplete %}autocomplete="{{ input_autocomplete }}"{% endif %}
+        class="block w-full rounded-lg border transition-all duration-200 px-4 py-2.5
+               {% if input_icon_left %}pr-10{% endif %}
+               {% if input_icon_right %}pl-10{% endif %}
+               {% if input_error %}
+                 border-red-300 bg-red-50 text-red-900 placeholder-red-400 focus:border-red-500 focus:ring-red-500
+                 dark:border-red-700 dark:bg-red-950/30 dark:text-red-200 dark:placeholder-red-500
+               {% elif input_success %}
+                 border-emerald-300 bg-emerald-50 text-emerald-900 focus:border-emerald-500 focus:ring-emerald-500
+                 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-200
+               {% else %}
+                 border-slate-200 bg-white text-slate-900 placeholder-slate-400
+                 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20
+                 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500
+                 dark:focus:border-amber-600
+               {% endif %}
+               disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50 dark:disabled:bg-slate-800">
+
+      {% if input_icon_right %}
+      <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+        {{ input_icon_right }}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if input_help %}
+    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{{ input_help }}</p>
+    {% endif %}
+
+    {% if input_error %}
+    <p class="mt-2 flex items-center gap-1 text-sm text-red-600 dark:text-red-400">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>{{ input_error }}</span>
+    </p>
+    {% endif %}
+
+    {% if input_success %}
+    <p class="mt-2 flex items-center gap-1 text-sm text-emerald-600 dark:text-emerald-400">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>{{ input_success }}</span>
+    </p>
+    {% endif %}
+  </div>
+
+{% elif input_type == "select" %}
+  {# Select Dropdown #}
+  <div class="form-group {% if input_class %}{{ input_class }}{% endif %}">
+    {% if input_label %}
+    <label for="{{ input_id|default:input_name }}" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+      {{ input_label }}
+      {% if input_required %}<span class="text-red-500">*</span>{% endif %}
+    </label>
+    {% endif %}
+
+    <select
+      id="{{ input_id|default:input_name }}"
+      name="{{ input_name }}"
+      {% if input_required %}required{% endif %}
+      {% if input_disabled %}disabled{% endif %}
+      class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-slate-900 transition-all duration-200
+             focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20
+             dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100
+             disabled:opacity-50 disabled:cursor-not-allowed">
+      {% if input_placeholder %}
+      <option value="">{{ input_placeholder }}</option>
+      {% endif %}
+      {% if input_options %}
+        {% for option in input_options %}
+        <option value="{{ option.value }}" {% if option.value == input_value %}selected{% endif %}>
+          {{ option.label }}
+        </option>
+        {% endfor %}
+      {% endif %}
+    </select>
+
+    {% if input_help %}
+    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{{ input_help }}</p>
+    {% endif %}
+
+    {% if input_error %}
+    <p class="mt-2 flex items-center gap-1 text-sm text-red-600 dark:text-red-400">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>{{ input_error }}</span>
+    </p>
+    {% endif %}
+  </div>
+
+{% elif input_type == "textarea" %}
+  {# Textarea #}
+  <div class="form-group {% if input_class %}{{ input_class }}{% endif %}">
+    {% if input_label %}
+    <label for="{{ input_id|default:input_name }}" class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+      {{ input_label }}
+      {% if input_required %}<span class="text-red-500">*</span>{% endif %}
+    </label>
+    {% endif %}
+
+    <textarea
+      id="{{ input_id|default:input_name }}"
+      name="{{ input_name }}"
+      rows="{{ input_rows|default:4 }}"
+      placeholder="{{ input_placeholder|default:'' }}"
+      {% if input_required %}required{% endif %}
+      {% if input_disabled %}disabled{% endif %}
+      {% if input_readonly %}readonly{% endif %}
+      class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-slate-900 transition-all duration-200
+             focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20
+             dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500
+             disabled:opacity-50 disabled:cursor-not-allowed">{{ input_value|default:'' }}</textarea>
+
+    {% if input_help %}
+    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{{ input_help }}</p>
+    {% endif %}
+
+    {% if input_error %}
+    <p class="mt-2 flex items-center gap-1 text-sm text-red-600 dark:text-red-400">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>{{ input_error }}</span>
+    </p>
+    {% endif %}
+  </div>
+
+{% elif input_type == "checkbox" %}
+  {# Checkbox #}
+  <div class="form-group flex items-start {% if input_class %}{{ input_class }}{% endif %}">
+    <div class="flex h-5 items-center">
+      <input
+        type="checkbox"
+        id="{{ input_id|default:input_name }}"
+        name="{{ input_name }}"
+        value="{{ input_value|default:'on' }}"
+        {% if input_checked %}checked{% endif %}
+        {% if input_required %}required{% endif %}
+        {% if input_disabled %}disabled{% endif %}
+        class="h-4 w-4 rounded border-slate-300 text-amber-600 transition-all duration-200
+               focus:ring-2 focus:ring-amber-500/20 focus:ring-offset-2
+               dark:border-slate-700 dark:bg-slate-900 dark:focus:ring-offset-slate-900
+               disabled:opacity-50 disabled:cursor-not-allowed">
+    </div>
+    {% if input_label %}
+    <div class="mr-3 text-sm">
+      <label for="{{ input_id|default:input_name }}" class="font-medium text-slate-700 dark:text-slate-300">
+        {{ input_label }}
+        {% if input_required %}<span class="text-red-500">*</span>{% endif %}
+      </label>
+      {% if input_help %}
+      <p class="text-slate-500 dark:text-slate-400">{{ input_help }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+{% elif input_type == "radio" %}
+  {# Radio Button #}
+  <div class="form-group flex items-start {% if input_class %}{{ input_class }}{% endif %}">
+    <div class="flex h-5 items-center">
+      <input
+        type="radio"
+        id="{{ input_id|default:input_name }}"
+        name="{{ input_name }}"
+        value="{{ input_value }}"
+        {% if input_checked %}checked{% endif %}
+        {% if input_required %}required{% endif %}
+        {% if input_disabled %}disabled{% endif %}
+        class="h-4 w-4 border-slate-300 text-amber-600 transition-all duration-200
+               focus:ring-2 focus:ring-amber-500/20 focus:ring-offset-2
+               dark:border-slate-700 dark:bg-slate-900 dark:focus:ring-offset-slate-900
+               disabled:opacity-50 disabled:cursor-not-allowed">
+    </div>
+    {% if input_label %}
+    <div class="mr-3 text-sm">
+      <label for="{{ input_id|default:input_name }}" class="font-medium text-slate-700 dark:text-slate-300">
+        {{ input_label }}
+      </label>
+      {% if input_help %}
+      <p class="text-slate-500 dark:text-slate-400">{{ input_help }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+{% endif %}

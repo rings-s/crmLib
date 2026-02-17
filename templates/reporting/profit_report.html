@@ -1,0 +1,655 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+
+{% block title %}تقرير الأرباح{% endblock %}
+
+{% block extra_head %}
+{# Distinctive Typography: Amiri for Arabic elegance #}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* Custom Properties for Financial Luxe Theme */
+  :root {
+    --profit-excellent: #059669;
+    --profit-good: #10b981;
+    --profit-moderate: #fbbf24;
+    --profit-low: #f59e0b;
+    --profit-loss: #dc2626;
+    --gold-accent: #f59e0b;
+    --emerald-accent: #10b981;
+  }
+
+  .dark {
+    --profit-excellent: #34d399;
+    --profit-good: #10b981;
+    --profit-moderate: #fbbf24;
+    --profit-low: #f59e0b;
+    --profit-loss: #f87171;
+  }
+
+  /* Typography Hierarchy */
+  .display-ar {
+    font-family: 'Amiri', 'Tajawal', serif;
+  }
+
+  .heading-ar {
+    font-family: 'Tajawal', 'IBM Plex Sans Arabic', sans-serif;
+  }
+
+  /* Sticky Summary Dashboard */
+  .summary-sticky {
+    position: sticky;
+    top: 4rem;
+    z-index: 30;
+    backdrop-filter: blur(12px);
+    animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Profit Indicator Bar */
+  .profit-bar {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: 0 0.5rem 0.5rem 0;
+    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .profit-card:hover .profit-bar {
+    width: 6px;
+  }
+
+  /* Staggered Animation for Table Rows */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .data-row {
+    animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .data-row:nth-child(1) { animation-delay: 0.05s; }
+  .data-row:nth-child(2) { animation-delay: 0.1s; }
+  .data-row:nth-child(3) { animation-delay: 0.15s; }
+  .data-row:nth-child(4) { animation-delay: 0.2s; }
+  .data-row:nth-child(5) { animation-delay: 0.25s; }
+  .data-row:nth-child(n+6) { animation-delay: 0.3s; }
+
+  /* Enhanced Card Hover */
+  .profit-card {
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .profit-card:hover {
+    transform: translateX(-4px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+
+  .dark .profit-card:hover {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Metric Card Shine Effect */
+  .metric-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    bottom: -50%;
+    left: -50%;
+    background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.1) 50%, transparent);
+    transform: translateX(-100%) rotate(45deg);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .metric-card:hover::before {
+    transform: translateX(100%) rotate(45deg);
+  }
+
+  /* Number Emphasis */
+  .number-display {
+    font-feature-settings: 'tnum' 1, 'lnum' 1;
+    letter-spacing: -0.02em;
+  }
+
+  /* Profit Margin Visual */
+  .margin-visual {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to left,
+      var(--profit-excellent) 0%,
+      var(--profit-good) 25%,
+      var(--profit-moderate) 50%,
+      var(--profit-low) 75%,
+      var(--profit-loss) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .margin-indicator {
+    position: absolute;
+    top: -2px;
+    height: 10px;
+    width: 3px;
+    background: white;
+    border-radius: 2px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Enhanced Input Focus */
+  .input-enhanced {
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .input-enhanced:focus {
+    transform: translateY(-1px);
+  }
+
+  /* Badge Animation */
+  .badge-profit {
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .badge-profit:hover {
+    transform: scale(1.05);
+  }
+
+  /* Print Styles */
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+
+    .summary-sticky {
+      position: relative;
+      top: 0;
+    }
+
+    .profit-card {
+      break-inside: avoid;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block main_class %}mx-auto max-w-[1600px] p-4 md:p-6 lg:p-8{% endblock %}
+
+{% block content %}
+{# Hero Header with Gradient Background #}
+<div class="relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 p-8 shadow-2xl shadow-emerald-900/20 dark:from-emerald-900 dark:via-emerald-800 dark:to-teal-900">
+  <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDE0YzMuMzE0IDAgNi0yLjY4NiA2LTZzLTIuNjg2LTYtNi02LTYgMi42ODYtNiA2IDIuNjg2IDYgNiA2ek0xMiA0NGMzLjMxNCAwIDYtMi42ODYgNi02cy0yLjY4Ni02LTYtNi02IDIuNjg2LTYgNiAyLjY4NiA2IDYgNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-40"></div>
+
+  <div class="relative flex items-center justify-between gap-6">
+    <div class="flex items-center gap-4">
+      <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm ring-2 ring-white/30">
+        <svg class="h-9 w-9 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="display-ar text-4xl font-bold text-white drop-shadow-lg md:text-5xl">
+          تقرير الأرباح
+        </h1>
+        <p class="mt-1 text-lg text-emerald-50">
+          تحليل شامل للربحية المتوقعة
+        </p>
+      </div>
+    </div>
+
+    {# Quick Stats in Header #}
+    <div class="no-print hidden items-center gap-4 lg:flex">
+      <div class="rounded-xl bg-white/10 px-6 py-3 backdrop-blur-sm">
+        <div class="text-sm text-emerald-100">إجمالي المنتجات</div>
+        <div class="number-display font-mono text-3xl font-bold text-white">{{ products_with_profit|length }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Automated Projections Dashboard with Period Selector #}
+{% if products_with_profit %}
+<div class="summary-sticky no-print mb-6 overflow-hidden rounded-xl border border-slate-200/50 bg-white/90 shadow-xl backdrop-blur-sm dark:border-slate-700/50 dark:bg-slate-900/90">
+  {# Period Selector Tabs #}
+  <div class="border-b border-slate-200 bg-gradient-to-r from-slate-50 to-slate-100/50 dark:border-slate-700 dark:from-slate-800 dark:to-slate-800/50">
+    <div class="flex items-center justify-between gap-4 px-6 py-3">
+      <h3 class="heading-ar text-base font-bold text-slate-900 dark:text-white">التوقعات الآلية</h3>
+      <div class="flex gap-2 rounded-lg bg-slate-200/50 p-1 dark:bg-slate-700/50">
+        <a href="?period=daily&quantity={{ quantity }}&additional_expenses={{ additional_expenses }}{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="rounded-md px-4 py-1.5 text-sm font-semibold transition-all {% if time_period == 'daily' %}bg-emerald-600 text-white shadow-md dark:bg-emerald-500{% else %}text-slate-700 hover:bg-white/80 dark:text-slate-300 dark:hover:bg-slate-800/80{% endif %}">
+          يومي
+        </a>
+        <a href="?period=monthly&quantity={{ quantity }}&additional_expenses={{ additional_expenses }}{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="rounded-md px-4 py-1.5 text-sm font-semibold transition-all {% if time_period == 'monthly' %}bg-emerald-600 text-white shadow-md dark:bg-emerald-500{% else %}text-slate-700 hover:bg-white/80 dark:text-slate-300 dark:hover:bg-slate-800/80{% endif %}">
+          شهري
+        </a>
+        <a href="?period=yearly&quantity={{ quantity }}&additional_expenses={{ additional_expenses }}{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="rounded-md px-4 py-1.5 text-sm font-semibold transition-all {% if time_period == 'yearly' %}bg-emerald-600 text-white shadow-md dark:bg-emerald-500{% else %}text-slate-700 hover:bg-white/80 dark:text-slate-300 dark:hover:bg-slate-800/80{% endif %}">
+          سنوي
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {# Main Metrics Grid #}
+  <div class="grid gap-4 p-6 md:grid-cols-3 lg:grid-cols-6">
+    {# Total Revenue #}
+    <div class="metric-card group rounded-lg bg-gradient-to-br from-blue-50 to-blue-100/50 p-4 dark:from-blue-950/50 dark:to-blue-900/30 lg:col-span-2">
+      <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/10">
+          <svg class="h-6 w-6 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+            إجمالي الإيرادات
+            {% if time_period == 'daily' %}(يومي){% elif time_period == 'monthly' %}(شهري){% else %}(سنوي){% endif %}
+          </div>
+          <div class="number-display mt-1 font-mono text-2xl font-bold text-blue-900 dark:text-blue-300">
+            {{ current_projection.revenue|floatformat:0 }}
+          </div>
+          <div class="text-xs text-blue-600 dark:text-blue-400">ريال سعودي</div>
+        </div>
+      </div>
+    </div>
+
+    {# Total Profit #}
+    <div class="metric-card group rounded-lg bg-gradient-to-br from-emerald-50 to-emerald-100/50 p-4 dark:from-emerald-950/50 dark:to-emerald-900/30 lg:col-span-2">
+      <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/10">
+          <svg class="h-6 w-6 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            صافي الربح المتوقع
+            {% if time_period == 'daily' %}(يومي){% elif time_period == 'monthly' %}(شهري){% else %}(سنوي){% endif %}
+          </div>
+          <div class="number-display mt-1 font-mono text-2xl font-bold text-emerald-900 dark:text-emerald-300">
+            +{{ current_projection.profit|floatformat:0 }}
+          </div>
+          <div class="text-xs text-emerald-600 dark:text-emerald-400">ريال سعودي</div>
+        </div>
+      </div>
+    </div>
+
+    {# Average Profit Margin #}
+    <div class="metric-card group rounded-lg bg-gradient-to-br from-amber-50 to-amber-100/50 p-4 dark:from-amber-950/50 dark:to-amber-900/30">
+      <div class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">متوسط الهامش</div>
+      <div class="number-display mt-1 font-mono text-2xl font-bold text-amber-900 dark:text-amber-300">
+        {{ avg_profit_margin|floatformat:1 }}%
+      </div>
+      <div class="mt-1 text-xs text-amber-600 dark:text-amber-400">على {{ product_count }} منتج</div>
+    </div>
+
+    {# Total Cost #}
+    <div class="metric-card group rounded-lg bg-gradient-to-br from-rose-50 to-rose-100/50 p-4 dark:from-rose-950/50 dark:to-rose-900/30">
+      <div class="text-xs font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+        إجمالي التكلفة
+        {% if time_period == 'daily' %}(يومي){% elif time_period == 'monthly' %}(شهري){% else %}(سنوي){% endif %}
+      </div>
+      <div class="number-display mt-1 font-mono text-2xl font-bold text-rose-900 dark:text-rose-300">
+        {{ current_projection.cost|floatformat:0 }}
+      </div>
+      <div class="text-xs text-rose-600 dark:text-rose-400">ريال سعودي</div>
+    </div>
+  </div>
+
+  {# Quick Comparison Row #}
+  <div class="border-t border-slate-200 bg-slate-50/50 px-6 py-3 dark:border-slate-700 dark:bg-slate-800/30">
+    <div class="grid gap-4 text-sm md:grid-cols-3">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-slate-600 dark:text-slate-400">يومي:</span>
+        <span class="number-display font-mono font-bold text-emerald-600 dark:text-emerald-400">{{ projections.daily.profit|floatformat:0 }} ر.س</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-slate-600 dark:text-slate-400">شهري:</span>
+        <span class="number-display font-mono font-bold text-emerald-600 dark:text-emerald-400">{{ projections.monthly.profit|floatformat:0 }} ر.س</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-slate-600 dark:text-slate-400">سنوي:</span>
+        <span class="number-display font-mono font-bold text-emerald-600 dark:text-emerald-400">{{ projections.yearly.profit|floatformat:0 }} ر.س</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# Enhanced Filter Panel #}
+<div class="no-print mb-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+  <div class="border-b border-slate-200 bg-gradient-to-r from-slate-50 to-slate-100/50 px-6 py-4 dark:border-slate-700 dark:from-slate-800 dark:to-slate-800/50">
+    <h2 class="heading-ar flex items-center gap-3 text-lg font-bold text-slate-900 dark:text-white">
+      <svg class="h-6 w-6 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+      </svg>
+      إعدادات التحليل
+    </h2>
+  </div>
+
+  <form method="get" action="{% url 'reporting:profit_report' %}" class="p-6">
+    <div class="grid gap-6 lg:grid-cols-3">
+      {# Search Input with Icon #}
+      <div class="group">
+        <label class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+          🔍 البحث عن منتج
+        </label>
+        <div class="relative">
+          <input
+            type="text"
+            name="search"
+            value="{{ search_query }}"
+            placeholder="اسم المنتج أو الباركود..."
+            class="input-enhanced w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder-slate-400 shadow-sm transition-all focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500 dark:focus:border-emerald-400"
+          />
+        </div>
+      </div>
+
+      {# Quantity with Quick Buttons #}
+      <div class="group">
+        <label class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+          📦 الكمية المطلوبة
+        </label>
+        <div class="flex gap-2">
+          <input
+            type="number"
+            name="quantity"
+            id="quantity-input"
+            value="{{ quantity }}"
+            min="1"
+            step="0.01"
+            class="input-enhanced w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 font-mono text-lg font-semibold text-slate-900 shadow-sm transition-all focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:focus:border-emerald-400"
+          />
+        </div>
+        <div class="mt-2 flex gap-2">
+          <button type="button" onclick="document.getElementById('quantity-input').value = 1" class="rounded bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600">1</button>
+          <button type="button" onclick="document.getElementById('quantity-input').value = 10" class="rounded bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600">10</button>
+          <button type="button" onclick="document.getElementById('quantity-input').value = 100" class="rounded bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600">100</button>
+        </div>
+      </div>
+
+      {# Additional Expenses #}
+      <div class="group">
+        <label class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+          💰 مصاريف إضافية (ر.س)
+        </label>
+        <input
+          type="number"
+          name="additional_expenses"
+          value="{{ additional_expenses }}"
+          min="0"
+          step="0.01"
+          placeholder="0.00"
+          class="input-enhanced w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 font-mono text-lg font-semibold text-slate-900 shadow-sm transition-all focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:focus:border-amber-400"
+        />
+      </div>
+    </div>
+
+    {# Action Buttons #}
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <button
+        type="submit"
+        class="group inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-700 px-6 py-3 font-bold text-white shadow-lg shadow-emerald-600/30 transition-all hover:scale-105 hover:shadow-xl hover:shadow-emerald-600/40 dark:from-emerald-500 dark:to-emerald-600"
+      >
+        <svg class="h-5 w-5 transition-transform group-hover:rotate-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <span>حساب الأرباح</span>
+      </button>
+
+      {% if search_query or quantity != 1 or additional_expenses != 0 %}
+      <a
+        href="{% url 'reporting:profit_report' %}"
+        class="inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        إعادة تعيين
+      </a>
+      {% endif %}
+
+      <button
+        type="button"
+        onclick="window.print()"
+        class="mr-auto inline-flex items-center gap-2 rounded-lg border-2 border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        طباعة
+      </button>
+    </div>
+  </form>
+</div>
+
+{# Enhanced Profit Data Cards #}
+<div class="space-y-3">
+  {% for item in products_with_profit %}
+  <div class="profit-card data-row group relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md transition-all dark:border-slate-700 dark:bg-slate-900">
+    {# Profit Indicator Bar #}
+    <div class="profit-bar {% if item.profit_margin >= 30 %}bg-gradient-to-b from-emerald-400 to-emerald-600{% elif item.profit_margin >= 10 %}bg-gradient-to-b from-emerald-500 to-green-600{% elif item.profit_margin >= 0 %}bg-gradient-to-b from-amber-400 to-amber-600{% else %}bg-gradient-to-b from-red-400 to-red-600{% endif %}"></div>
+
+    <div class="p-5">
+      {# Product Header #}
+      <div class="mb-4 flex items-start justify-between gap-4">
+        <div class="flex-1">
+          <h3 class="heading-ar text-xl font-bold text-slate-900 dark:text-white">
+            {{ item.product.name }}
+          </h3>
+          <p class="mt-1 font-mono text-sm text-slate-500 dark:text-slate-400">
+            {{ item.product.barcode }}
+          </p>
+        </div>
+
+        {# Profit Margin Badge #}
+        <div class="badge-profit flex flex-col items-center gap-1">
+          <div class="{% if item.profit_margin >= 30 %}bg-gradient-to-br from-emerald-500 to-emerald-600{% elif item.profit_margin >= 10 %}bg-gradient-to-br from-emerald-600 to-green-700{% elif item.profit_margin >= 0 %}bg-gradient-to-br from-amber-500 to-amber-600{% else %}bg-gradient-to-br from-red-500 to-red-600{% endif %} inline-flex items-center gap-2 rounded-full px-4 py-2 shadow-lg">
+            <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              {% if item.profit_margin >= 0 %}
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              {% else %}
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+              {% endif %}
+            </svg>
+            <span class="number-display font-mono text-2xl font-bold text-white">
+              {{ item.profit_margin|floatformat:1 }}%
+            </span>
+          </div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">هامش الربح</span>
+        </div>
+      </div>
+
+      {# Metrics Grid #}
+      <div class="grid gap-3 md:grid-cols-4 lg:grid-cols-8">
+        {# Cost Price #}
+        <div class="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/50">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">التكلفة</div>
+          <div class="number-display mt-1 font-mono text-lg font-bold text-slate-900 dark:text-white">
+            {{ item.product.cost_price|floatformat:2 }}
+          </div>
+          <div class="text-xs text-slate-400">ر.س</div>
+        </div>
+
+        {# Sale Price #}
+        <div class="rounded-lg bg-blue-50 p-3 dark:bg-blue-950/30">
+          <div class="text-xs font-semibold text-blue-700 dark:text-blue-400">البيع</div>
+          <div class="number-display mt-1 font-mono text-lg font-bold text-blue-900 dark:text-blue-300">
+            {{ item.product.sale_price|floatformat:2 }}
+          </div>
+          <div class="text-xs text-blue-600 dark:text-blue-400">ر.س</div>
+        </div>
+
+        {# Discount #}
+        <div class="rounded-lg bg-amber-50 p-3 dark:bg-amber-950/30">
+          <div class="text-xs font-semibold text-amber-700 dark:text-amber-400">الخصم</div>
+          <div class="number-display mt-1 font-mono text-lg font-bold text-amber-900 dark:text-amber-300">
+            {{ item.discount_amount|floatformat:2 }}
+          </div>
+          <div class="text-xs text-amber-600 dark:text-amber-400">{{ item.product.discount_percentage|floatformat:1 }}%</div>
+        </div>
+
+        {# Tax #}
+        <div class="rounded-lg bg-indigo-50 p-3 dark:bg-indigo-950/30">
+          <div class="text-xs font-semibold text-indigo-700 dark:text-indigo-400">الضريبة</div>
+          <div class="number-display mt-1 font-mono text-lg font-bold text-indigo-900 dark:text-indigo-300">
+            {{ item.tax_amount|floatformat:2 }}
+          </div>
+          <div class="text-xs text-indigo-600 dark:text-indigo-400">{{ item.product.tax_percentage|floatformat:1 }}%</div>
+        </div>
+
+        {# Final Price #}
+        <div class="rounded-lg bg-purple-50 p-3 dark:bg-purple-950/30">
+          <div class="text-xs font-semibold text-purple-700 dark:text-purple-400">النهائي</div>
+          <div class="number-display mt-1 font-mono text-lg font-bold text-purple-900 dark:text-purple-300">
+            {{ item.final_selling_price|floatformat:2 }}
+          </div>
+          <div class="text-xs text-purple-600 dark:text-purple-400">ر.س</div>
+        </div>
+
+        {# Total Revenue #}
+        <div class="rounded-lg bg-cyan-50 p-3 dark:bg-cyan-950/30">
+          <div class="text-xs font-semibold text-cyan-700 dark:text-cyan-400">الإيرادات</div>
+          <div class="number-display mt-1 font-mono text-lg font-bold text-cyan-900 dark:text-cyan-300">
+            {{ item.total_revenue|floatformat:2 }}
+          </div>
+          <div class="text-xs text-cyan-600 dark:text-cyan-400">ر.س</div>
+        </div>
+
+        {# Net Profit #}
+        <div class="rounded-lg {% if item.net_profit >= 0 %}bg-emerald-50 dark:bg-emerald-950/30{% else %}bg-red-50 dark:bg-red-950/30{% endif %} p-3">
+          <div class="text-xs font-semibold {% if item.net_profit >= 0 %}text-emerald-700 dark:text-emerald-400{% else %}text-red-700 dark:text-red-400{% endif %}">صافي الربح</div>
+          <div class="number-display mt-1 font-mono text-lg font-bold {% if item.net_profit >= 0 %}text-emerald-900 dark:text-emerald-300{% else %}text-red-900 dark:text-red-300{% endif %}">
+            {% if item.net_profit >= 0 %}+{% endif %}{{ item.net_profit|floatformat:2 }}
+          </div>
+          <div class="text-xs {% if item.net_profit >= 0 %}text-emerald-600 dark:text-emerald-400{% else %}text-red-600 dark:text-red-400{% endif %}">ر.س</div>
+        </div>
+
+        {# Profit Per Unit #}
+        <div class="rounded-lg {% if item.profit_per_unit >= 0 %}bg-teal-50 dark:bg-teal-950/30{% else %}bg-rose-50 dark:bg-rose-950/30{% endif %} p-3">
+          <div class="text-xs font-semibold {% if item.profit_per_unit >= 0 %}text-teal-700 dark:text-teal-400{% else %}text-rose-700 dark:text-rose-400{% endif %}">ربح/وحدة</div>
+          <div class="number-display mt-1 font-mono text-lg font-bold {% if item.profit_per_unit >= 0 %}text-teal-900 dark:text-teal-300{% else %}text-rose-900 dark:text-rose-300{% endif %}">
+            {% if item.profit_per_unit >= 0 %}+{% endif %}{{ item.profit_per_unit|floatformat:2 }}
+          </div>
+          <div class="text-xs {% if item.profit_per_unit >= 0 %}text-teal-600 dark:text-teal-400{% else %}text-rose-600 dark:text-rose-400{% endif %}">ر.س</div>
+        </div>
+      </div>
+
+      {# Profit Margin Visualization #}
+      <div class="mt-4">
+        <div class="mb-2 flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-600 dark:text-slate-400">التقييم البصري للربحية</span>
+          <span class="font-mono font-semibold {% if item.profit_margin >= 30 %}text-emerald-600 dark:text-emerald-400{% elif item.profit_margin >= 10 %}text-green-600 dark:text-green-400{% elif item.profit_margin >= 0 %}text-amber-600 dark:text-amber-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+            {% if item.profit_margin >= 30 %}ممتاز{% elif item.profit_margin >= 10 %}جيد{% elif item.profit_margin >= 0 %}مقبول{% else %}خسارة{% endif %}
+          </span>
+        </div>
+        <div class="margin-visual">
+          <div class="margin-indicator" style="right: {% if item.profit_margin > 100 %}0{% elif item.profit_margin < 0 %}100{% else %}{{ item.profit_margin }}{% endif %}%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  {# Enhanced Empty State #}
+  <div class="flex min-h-[400px] items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50">
+    <div class="text-center">
+      <svg class="mx-auto h-24 w-24 text-slate-300 dark:text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+      </svg>
+      <h3 class="heading-ar mt-4 text-2xl font-bold text-slate-900 dark:text-white">
+        لا توجد منتجات
+      </h3>
+      <p class="mt-2 text-slate-600 dark:text-slate-400">
+        جرب تغيير معايير البحث أو الفلترة
+      </p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{# Calculation Formula Reference (Collapsible) #}
+<details class="no-print mt-8 overflow-hidden rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 dark:border-blue-900/50 dark:from-blue-950/30 dark:to-indigo-950/30">
+  <summary class="cursor-pointer p-5 font-bold text-blue-900 transition-colors hover:bg-blue-100/50 dark:text-blue-300 dark:hover:bg-blue-900/30">
+    <div class="flex items-center gap-3">
+      <svg class="h-6 w-6 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+      </svg>
+      <span class="heading-ar text-lg">طريقة حساب الأرباح (اضغط للعرض)</span>
+    </div>
+  </summary>
+
+  <div class="border-t border-blue-200 p-6 dark:border-blue-900/50">
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-lg bg-white/50 p-4 dark:bg-slate-900/50">
+        <div class="font-mono text-sm text-blue-900 dark:text-blue-300">
+          <div class="mb-2 font-bold">1️⃣ السعر النهائي =</div>
+          <div class="mr-4 text-blue-700 dark:text-blue-400">سعر البيع - الخصم</div>
+        </div>
+      </div>
+
+      <div class="rounded-lg bg-white/50 p-4 dark:bg-slate-900/50">
+        <div class="font-mono text-sm text-blue-900 dark:text-blue-300">
+          <div class="mb-2 font-bold">2️⃣ الضريبة =</div>
+          <div class="mr-4 text-blue-700 dark:text-blue-400">السعر النهائي × نسبة الضريبة</div>
+        </div>
+      </div>
+
+      <div class="rounded-lg bg-white/50 p-4 dark:bg-slate-900/50">
+        <div class="font-mono text-sm text-blue-900 dark:text-blue-300">
+          <div class="mb-2 font-bold">3️⃣ إجمالي الإيرادات =</div>
+          <div class="mr-4 text-blue-700 dark:text-blue-400">(السعر النهائي + الضريبة) × الكمية</div>
+        </div>
+      </div>
+
+      <div class="rounded-lg bg-white/50 p-4 dark:bg-slate-900/50">
+        <div class="font-mono text-sm text-blue-900 dark:text-blue-300">
+          <div class="mb-2 font-bold">4️⃣ إجمالي التكلفة =</div>
+          <div class="mr-4 text-blue-700 dark:text-blue-400">(سعر التكلفة × الكمية) + المصاريف</div>
+        </div>
+      </div>
+
+      <div class="rounded-lg bg-emerald-100 p-4 dark:bg-emerald-950/50">
+        <div class="font-mono text-sm text-emerald-900 dark:text-emerald-300">
+          <div class="mb-2 font-bold">5️⃣ صافي الربح =</div>
+          <div class="mr-4 text-emerald-700 dark:text-emerald-400">الإيرادات - التكلفة</div>
+        </div>
+      </div>
+
+      <div class="rounded-lg bg-emerald-100 p-4 dark:bg-emerald-950/50">
+        <div class="font-mono text-sm text-emerald-900 dark:text-emerald-300">
+          <div class="mb-2 font-bold">6️⃣ هامش الربح % =</div>
+          <div class="mr-4 text-emerald-700 dark:text-emerald-400">(صافي الربح ÷ الإيرادات) × 100</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</details>
+{% endblock %}

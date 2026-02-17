@@ -1,0 +1,365 @@
+{% load i18n %}
+
+<style>
+  /* Filter Panel Styles */
+  .filter-panel {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  }
+
+  .filter-panel-mono {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  /* Advanced filters slide animation */
+  .advanced-filters {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .advanced-filters.open {
+    max-height: 600px;
+  }
+
+  /* Filter chip animations */
+  .filter-chip {
+    animation: chipSlideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes chipSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .filter-chip:hover {
+    transform: translateY(-2px);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+</style>
+
+<div class="filter-panel mb-6">
+  {# Active Filters Bar #}
+  <div id="activeFiltersBar" class="mb-4 hidden">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-sm font-semibold text-slate-600 dark:text-slate-400">
+        الفلاتر النشطة:
+      </span>
+      <div id="activeFiltersContainer" class="flex flex-wrap gap-2"></div>
+      <button
+        type="button"
+        onclick="clearAllInvoiceFilters()"
+        class="btn-clear-all group ml-2 inline-flex items-center gap-1.5 rounded-lg border-2 border-red-200 bg-red-50 px-3 py-1 text-sm font-semibold text-red-700 transition-all hover:border-red-300 hover:bg-red-100 hover:shadow-md hover:shadow-red-200/50 active:scale-95 dark:border-red-900/30 dark:bg-red-950/20 dark:text-red-400 dark:hover:border-red-800 dark:hover:bg-red-950/40">
+        <svg class="h-3.5 w-3.5 transition-transform group-hover:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+        <span>مسح الكل</span>
+      </button>
+    </div>
+  </div>
+
+  {# Main Filter Panel #}
+  <div class="rounded-xl border-2 border-slate-200 bg-white shadow-lg shadow-slate-200/50 transition-shadow hover:shadow-xl hover:shadow-slate-200/60 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/30">
+    <form method="get" id="invoiceFilterForm" class="p-6">
+      {# Primary Filters Row #}
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
+        {# Search Input #}
+        <div class="flex-1">
+          <label class="mb-2 block text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+            بحث
+          </label>
+          <div class="relative">
+            <input
+              type="text"
+              name="q"
+              id="searchInput"
+              value="{{ search_query }}"
+              placeholder="{{ search_placeholder|default:'ابحث عن رقم الفاتورة...' }}"
+              autocomplete="off"
+              oninput="handleInvoiceFilterChange()"
+              class="block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 pr-11 text-sm font-medium transition-all placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-blue-400"
+            >
+            <div class="pointer-events-none absolute inset-y-0 right-0 pr-4 flex items-center">
+              <svg class="h-5 w-5 text-slate-400 dark:text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        {# Action Buttons #}
+        <div class="flex gap-3">
+          {# Advanced Filters Toggle #}
+          <button
+            type="button"
+            id="advancedToggle"
+            onclick="toggleInvoiceAdvancedFilters()"
+            class="toggle-button group inline-flex items-center gap-2 rounded-xl border-2 border-blue-200 bg-blue-50 px-5 py-3 text-sm font-bold tracking-tight text-blue-700 transition-all hover:border-blue-300 hover:bg-blue-100 hover:shadow-md hover:shadow-blue-200/50 active:scale-95 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-400 dark:hover:border-blue-800 dark:hover:bg-blue-950/50">
+            <svg class="toggle-indicator h-5 w-5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            <span>متقدم</span>
+          </button>
+
+          {# Submit Button #}
+          <button
+            type="submit"
+            class="group inline-flex items-center gap-2 rounded-xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-500 to-emerald-600 px-6 py-3 text-sm font-bold tracking-tight text-white shadow-lg shadow-emerald-500/30 transition-all hover:scale-105 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-500/40 active:scale-95 dark:border-emerald-700 dark:from-emerald-600 dark:to-emerald-700">
+            <svg class="h-5 w-5 transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <span>بحث</span>
+          </button>
+        </div>
+      </div>
+
+      {# Advanced Filters Panel - Collapsible #}
+      <div id="advancedFilters" class="advanced-filters">
+        <div class="mt-6 space-y-6 border-t-2 border-slate-100 pt-6 dark:border-slate-800">
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {# Date Range Filters #}
+            <div>
+              <label class="mb-2 block text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+                من تاريخ
+              </label>
+              <input
+                type="date"
+                name="date_from"
+                id="dateFromFilter"
+                value="{{ date_from }}"
+                onchange="handleInvoiceFilterChange()"
+                class="block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-sm font-medium transition-all focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-blue-400"
+              >
+            </div>
+
+            <div>
+              <label class="mb-2 block text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+                إلى تاريخ
+              </label>
+              <input
+                type="date"
+                name="date_to"
+                id="dateToFilter"
+                value="{{ date_to }}"
+                onchange="handleInvoiceFilterChange()"
+                class="block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-sm font-medium transition-all focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-blue-400"
+              >
+            </div>
+
+            {# Payment Method Filter #}
+            <div>
+              <label class="mb-2 block text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+                طريقة الدفع
+              </label>
+              <select
+                name="payment_method"
+                id="paymentMethodFilter"
+                onchange="handleInvoiceFilterChange()"
+                class="block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-sm font-medium transition-all focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-blue-400"
+              >
+                <option value="">جميع الطرق</option>
+                {% for value, label in payment_methods %}
+                <option value="{{ value }}" {% if payment_method == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            {# Amount Range #}
+            <div>
+              <label class="mb-2 block text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+                الحد الأدنى للمبلغ
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 right-0 pr-4 flex items-center text-sm font-medium text-slate-500">ر.س</span>
+                <input
+                  type="number"
+                  name="amount_min"
+                  id="amountMinFilter"
+                  value="{{ amount_min }}"
+                  placeholder="٠"
+                  step="0.01"
+                  min="0"
+                  onchange="handleInvoiceFilterChange()"
+                  class="filter-panel-mono block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 pr-10 text-sm font-medium transition-all focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-blue-400"
+                >
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+                الحد الأقصى للمبلغ
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 right-0 pr-4 flex items-center text-sm font-medium text-slate-500">ر.س</span>
+                <input
+                  type="number"
+                  name="amount_max"
+                  id="amountMaxFilter"
+                  value="{{ amount_max }}"
+                  placeholder="غير محدود"
+                  step="0.01"
+                  min="0"
+                  onchange="handleInvoiceFilterChange()"
+                  class="filter-panel-mono block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 pr-10 text-sm font-medium transition-all focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-blue-400"
+                >
+              </div>
+            </div>
+
+            {# Payment Status Filter #}
+            <div>
+              <label class="mb-2 block text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+                حالة الدفع
+              </label>
+              <select
+                name="payment_status"
+                id="paymentStatusFilter"
+                onchange="handleInvoiceFilterChange()"
+                class="block w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-sm font-medium transition-all focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-blue-400"
+              >
+                <option value="">الجميع</option>
+                <option value="paid" {% if payment_status == 'paid' %}selected{% endif %}>✓ مدفوعة</option>
+                <option value="unpaid" {% if payment_status == 'unpaid' %}selected{% endif %}>✕ غير مدفوعة</option>
+                <option value="partial" {% if payment_status == 'partial' %}selected{% endif %}>⚠ مدفوعة جزئياً</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Prevent re-execution when HTMX swaps content
+  if (window.invoiceFiltersInitialized) {
+    return;
+  }
+  window.invoiceFiltersInitialized = true;
+
+  let activeFilters = new Set();
+
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    updateInvoiceActiveFilters();
+  });
+
+  // Toggle advanced filters panel
+  function toggleInvoiceAdvancedFilters() {
+    const panel = document.getElementById('advancedFilters');
+    const toggleBtn = document.getElementById('advancedToggle');
+
+    if (!panel || !toggleBtn) return;
+
+    panel.classList.toggle('open');
+    toggleBtn.classList.toggle('toggle-active');
+  }
+
+  window.toggleInvoiceAdvancedFilters = toggleInvoiceAdvancedFilters;
+
+  // Handle filter changes
+  window.handleInvoiceFilterChange = function() {
+    updateInvoiceActiveFilters();
+  };
+
+  // Update active filter chips
+  function updateInvoiceActiveFilters() {
+    const form = document.getElementById('invoiceFilterForm');
+    const formData = new FormData(form);
+    const container = document.getElementById('activeFiltersContainer');
+    const bar = document.getElementById('activeFiltersBar');
+
+    container.innerHTML = '';
+    activeFilters.clear();
+
+    // Check each form field
+    for (let [key, value] of formData.entries()) {
+      if (value && value !== '' && key !== 'q') {
+        activeFilters.add({key, value});
+
+        // Create filter chip
+        const chip = document.createElement('span');
+        chip.className = 'filter-chip inline-flex items-center gap-2 rounded-lg border-2 border-blue-200 bg-blue-50 px-3 py-1.5 text-sm font-semibold text-blue-700 transition-all hover:border-blue-300 hover:shadow-md dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-400 dark:hover:border-blue-800';
+        chip.innerHTML = `
+          <span class="filter-panel-mono">${formatInvoiceFilterLabel(key)}: ${formatInvoiceFilterValue(value)}</span>
+          <button
+            type="button"
+            onclick="removeInvoiceFilter('${key}')"
+            class="flex-shrink-0 rounded hover:bg-blue-200 dark:hover:bg-blue-900">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        `;
+        container.appendChild(chip);
+      }
+    }
+
+    // Show/hide active filters bar
+    if (activeFilters.size > 0) {
+      bar.classList.remove('hidden');
+    } else {
+      bar.classList.add('hidden');
+    }
+  }
+
+  // Format filter labels
+  function formatInvoiceFilterLabel(key) {
+    const labels = {
+      'date_from': 'من تاريخ',
+      'date_to': 'إلى تاريخ',
+      'payment_method': 'طريقة الدفع',
+      'amount_min': 'الحد الأدنى',
+      'amount_max': 'الحد الأقصى',
+      'payment_status': 'حالة الدفع'
+    };
+    return labels[key] || key;
+  }
+
+  // Format filter values
+  function formatInvoiceFilterValue(value) {
+    const valueMap = {
+      'cash': 'نقدي',
+      'card': 'بطاقة',
+      'paid': 'مدفوعة',
+      'unpaid': 'غير مدفوعة',
+      'partial': 'مدفوعة جزئياً',
+    };
+    return valueMap[value] || value;
+  }
+
+  // Remove single filter
+  window.removeInvoiceFilter = function(key) {
+    const element = document.querySelector(`[name="${key}"]`);
+    if (element) {
+      element.value = '';
+      updateInvoiceActiveFilters();
+    }
+  };
+
+  // Clear all filters
+  window.clearAllInvoiceFilters = function() {
+    const form = document.getElementById('invoiceFilterForm');
+    if (!form) return;
+
+    const inputs = form.querySelectorAll('input, select');
+
+    inputs.forEach(input => {
+      if (input.tagName === 'SELECT') {
+        input.value = '';
+      } else if (input.id !== 'searchInput') {
+        input.value = '';
+      }
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) searchInput.value = '';
+    updateInvoiceActiveFilters();
+  };
+})();
+</script>

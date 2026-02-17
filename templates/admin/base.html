@@ -1,0 +1,75 @@
+{% extends "base/base.html" %}
+{% load i18n static %}
+
+{% block title %}
+{% if title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% else %}{{ site_title|default:_('Django site admin') }}{% endif %}
+{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+{% block extrastyle %}{% endblock %}
+{% block extrahead %}{% endblock %}
+
+{# Preload Critical Admin CSS Files for Faster Loading #}
+<link rel="preload" href="{% static 'css/admin/base.css' %}" as="style">
+<link rel="preload" href="{% static 'css/admin/tables.css' %}" as="style">
+<link rel="preload" href="{% static 'css/admin/forms.css' %}" as="style">
+<link rel="preload" href="{% static 'css/admin/dashboard.css' %}" as="style">
+
+{# Load Admin CSS Files - Use blocking to prevent FOUC #}
+<link rel="stylesheet" href="{% static 'css/admin/base.css' %}" media="all">
+<link rel="stylesheet" href="{% static 'css/admin/tables.css' %}" media="all">
+<link rel="stylesheet" href="{% static 'css/admin/forms.css' %}" media="all">
+<link rel="stylesheet" href="{% static 'css/admin/dashboard.css' %}" media="all">
+
+{# Tailwind Custom Variant for Dark Mode #}
+<style type="tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+</style>
+
+{# Critical Inline CSS to Prevent Flash of Unstyled Content (FOUC) #}
+<style>
+    /* Prevent FOUC by hiding content until styles are loaded */
+    html:not(.styles-loaded) body {
+        opacity: 0;
+    }
+    html.styles-loaded body {
+        opacity: 1;
+        transition: opacity 0.1s ease-in;
+    }
+</style>
+
+<script>
+    // Mark styles as loaded once DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+        document.documentElement.classList.add('styles-loaded');
+    });
+    // Fallback in case DOMContentLoaded already fired
+    if (document.readyState === 'interactive' || document.readyState === 'complete') {
+        document.documentElement.classList.add('styles-loaded');
+    }
+</script>
+{% endblock %}
+
+{% block main_class %}mx-auto max-w-7xl p-6{% endblock %}
+
+{% block content %}
+<!-- Content Header -->
+<div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        {% block breadcrumbs %}{% endblock %}
+        {% block content_title %}
+        {% if title %}
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ title }}</h1>
+        {% endif %}
+        {% endblock %}
+    </div>
+</div>
+
+<!-- Messages are handled by base.html, but admin might inject more -->
+
+<div id="content-main">
+    {% block object-tools %}{% endblock %}
+    {{ block.super }}
+</div>
+{% endblock %}

@@ -1,0 +1,366 @@
+{% extends "base/base.html" %}
+{% load labels %}
+
+{% block title %}نقطة البيع{% endblock %}
+
+{% block main_class %}mx-auto max-w-7xl p-4 md:p-6{% endblock %}
+
+{% block content %}
+{# Header Section #}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div class="flex items-center gap-3">
+    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25">
+      <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+    </div>
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
+        نقطة البيع
+      </h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        عملية بيع سريعة
+      </p>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'pos-clear' %}">
+    {% csrf_token %}
+    <button type="submit" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-all hover:bg-slate-50 hover:shadow-md active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+      </svg>
+      مسح السلة
+    </button>
+  </form>
+</div>
+
+{# Main Split Layout: Product Entry (60%) + Cart/Checkout (40%) #}
+<div class="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+
+  {# LEFT SECTION: Product Entry #}
+  <section class="space-y-4">
+
+    {# Barcode Scanner Card #}
+    <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md shadow-slate-200/50 transition-all duration-300 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/30">
+      {# Accent bar that glows on focus #}
+      <div class="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 opacity-0 transition-opacity duration-300 group-focus-within:opacity-100"></div>
+
+      <div class="p-6">
+        <form class="space-y-5" hx-post="{% url 'pos-add' %}" hx-target="#cart-items" hx-swap="innerHTML" hx-indicator="#scan-indicator">
+          {% csrf_token %}
+
+          {# Barcode Input with Scanner Visual #}
+          <div class="space-y-2">
+            <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+              <svg class="h-5 w-5 text-amber-600 dark:text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+              </svg>
+              مسح الباركود
+              <span id="scan-indicator" class="htmx-indicator flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-500">
+                <span class="relative flex h-2 w-2">
+                  <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span>
+                  <span class="relative inline-flex h-2 w-2 rounded-full bg-amber-500"></span>
+                </span>
+                جارٍ المسح...
+              </span>
+            </label>
+
+            <div class="relative">
+              <input
+                name="barcode"
+                type="text"
+                inputmode="none"
+                placeholder="امسح الباركود أو اكتبه..."
+                autofocus
+                autocomplete="off"
+                data-barcode-input="true"
+                pattern="[0-9A-Za-z\-]+"
+                aria-label="حقل إدخال الباركود"
+                class="block w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-6 py-4 font-mono text-xl font-semibold tracking-wider text-slate-900 placeholder-slate-400 shadow-sm transition-all duration-200 focus:border-amber-500 focus:bg-white focus:ring-4 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500 dark:focus:border-amber-600 dark:focus:bg-slate-900"
+                style="letter-spacing: 0.1em;">
+              <div class="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+                <div class="flex gap-0.5">
+                  <span class="h-8 w-1 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                  <span class="h-8 w-0.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                  <span class="h-8 w-1 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                  <span class="h-8 w-0.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                  <span class="h-8 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              اضغط Enter للإضافة إلى السلة
+            </p>
+          </div>
+
+          {# Quantity + Unit Controls Grid #}
+          <div class="grid gap-4 md:grid-cols-2">
+
+            {# Quantity Input with Quick Buttons #}
+            <div class="space-y-2">
+              <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                الكمية
+              </label>
+              <input
+                name="quantity"
+                type="number"
+                step="1"
+                value="1"
+                min="1"
+                class="block w-full rounded-lg border-2 border-slate-200 bg-white px-4 py-3 text-center font-mono text-2xl font-bold text-slate-900 shadow-sm transition-all focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-amber-600">
+
+              {# Calculator-style Quick Buttons - Extended Range #}
+              <div class="grid grid-cols-6 gap-2">
+                <button type="button" onclick="this.form.quantity.value = '1'" class="rounded-lg border border-slate-200 bg-white py-2 text-sm font-semibold text-slate-700 transition-all hover:border-amber-500 hover:bg-amber-50 hover:text-amber-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-amber-600 dark:hover:bg-amber-950/30 dark:hover:text-amber-500">1</button>
+                <button type="button" onclick="this.form.quantity.value = '5'" class="rounded-lg border border-slate-200 bg-white py-2 text-sm font-semibold text-slate-700 transition-all hover:border-amber-500 hover:bg-amber-50 hover:text-amber-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-amber-600 dark:hover:bg-amber-950/30 dark:hover:text-amber-500">5</button>
+                <button type="button" onclick="this.form.quantity.value = '10'" class="rounded-lg border border-slate-200 bg-white py-2 text-sm font-semibold text-slate-700 transition-all hover:border-amber-500 hover:bg-amber-50 hover:text-amber-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-amber-600 dark:hover:bg-amber-950/30 dark:hover:text-amber-500">10</button>
+                <button type="button" onclick="this.form.quantity.value = '25'" class="rounded-lg border border-slate-200 bg-white py-2 text-sm font-semibold text-slate-700 transition-all hover:border-amber-500 hover:bg-amber-50 hover:text-amber-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-amber-600 dark:hover:bg-amber-950/30 dark:hover:text-amber-500">25</button>
+                <button type="button" onclick="this.form.quantity.value = '50'" class="rounded-lg border border-slate-200 bg-white py-2 text-sm font-semibold text-slate-700 transition-all hover:border-amber-500 hover:bg-amber-50 hover:text-amber-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-amber-600 dark:hover:bg-amber-950/30 dark:hover:text-amber-500">50</button>
+                <button type="button" onclick="this.form.quantity.value = '100'" class="rounded-lg border border-slate-200 bg-white py-2 text-sm font-semibold text-slate-700 transition-all hover:border-amber-500 hover:bg-amber-50 hover:text-amber-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-amber-600 dark:hover:bg-amber-950/30 dark:hover:text-amber-500">100</button>
+              </div>
+            </div>
+
+            {# Unit Selector #}
+            <div class="space-y-2">
+              <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                الوحدة
+              </label>
+              <select
+                name="unit"
+                class="block w-full rounded-lg border-2 border-slate-200 bg-white px-4 py-3 text-lg font-medium text-slate-900 shadow-sm transition-all focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-amber-600">
+                {% for value, label in unit_choices %}
+                <option value="{{ value }}">{{ value|unit_label }}</option>
+                {% endfor %}
+              </select>
+
+              {# Unit visual indicators #}
+              <div class="flex gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span class="flex items-center gap-1">
+                  <span class="inline-block h-2 w-2 rounded-full bg-emerald-500"></span>
+                  قطعة
+                </span>
+                <span class="flex items-center gap-1">
+                  <span class="inline-block h-2 w-2 rounded-full bg-blue-500"></span>
+                  صندوق
+                </span>
+                <span class="flex items-center gap-1">
+                  <span class="inline-block h-2 w-2 rounded-full bg-purple-500"></span>
+                  كرتونة
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {# Add to Cart Button #}
+          <button type="submit" class="group relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 px-6 py-4 text-lg font-bold text-white shadow-lg shadow-amber-500/40 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl hover:shadow-amber-500/50 active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-amber-500/50">
+            <span class="relative z-10 flex items-center justify-center gap-2">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+              إضافة إلى السلة
+            </span>
+            <div class="absolute inset-0 -translate-y-full bg-gradient-to-br from-amber-600 to-orange-700 transition-transform duration-200 group-hover:translate-y-0"></div>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    {# Cart Display Card #}
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/30">
+      <div class="border-b border-slate-100 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/50">
+        <div class="flex items-center justify-between">
+          <h3 class="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
+            <svg class="h-5 w-5 text-amber-600 dark:text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+            سلة التسوق
+          </h3>
+          {% if cart %}
+          <span class="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 px-2 text-xs font-bold text-white shadow-sm">
+            {{ cart|length }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div id="cart-items" class="min-h-[200px]">
+        {% include "pos/_cart.html" %}
+      </div>
+    </div>
+  </section>
+
+  {# RIGHT SECTION: Checkout Panel #}
+  <aside class="lg:sticky lg:top-6 lg:self-start">
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/30">
+
+      {# Checkout Header #}
+      <div class="border-b border-slate-100 bg-gradient-to-br from-slate-50 to-slate-100/50 px-6 py-4 dark:border-slate-800 dark:from-slate-800/50 dark:to-slate-800/30">
+        <h2 class="flex items-center gap-2 text-xl font-bold text-slate-900 dark:text-white">
+          <svg class="h-6 w-6 text-emerald-600 dark:text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          إتمام الدفع
+        </h2>
+      </div>
+
+      <form method="post" action="{% url 'pos-checkout' %}" class="p-6 space-y-5">
+        {% csrf_token %}
+
+        {# Total Summary Card #}
+        <div class="rounded-lg border-2 border-dashed border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+          <div class="flex items-baseline justify-between">
+            <span class="text-sm font-medium text-slate-600 dark:text-slate-400">
+              الإجمالي
+            </span>
+            <span class="font-mono text-3xl font-bold text-slate-900 dark:text-white">
+              {{ cart_total|default:"0.00" }}
+            </span>
+          </div>
+        </div>
+
+        {# Discount Input #}
+        <div class="space-y-2">
+          <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+            <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            </svg>
+            الخصم
+          </label>
+          <input
+            name="discount"
+            type="number"
+            step="0.01"
+            value="0"
+            min="0"
+            class="block w-full rounded-lg border-2 border-slate-200 bg-white px-4 py-2.5 font-mono text-lg font-semibold text-slate-900 transition-all focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-amber-600">
+        </div>
+
+        {# Paid Amount Input #}
+        <div class="space-y-2">
+          <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+            <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            المبلغ المدفوع
+          </label>
+          <input
+            name="paid_amount"
+            type="number"
+            step="0.01"
+            value="0"
+            min="0"
+            class="block w-full rounded-lg border-2 border-slate-200 bg-white px-4 py-2.5 font-mono text-lg font-semibold text-slate-900 transition-all focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-amber-600">
+        </div>
+
+        {# Payment Method Selector #}
+        <div class="space-y-2">
+          <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+            <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+            طريقة الدفع
+          </label>
+          <select
+            name="payment_method"
+            class="block w-full rounded-lg border-2 border-slate-200 bg-white px-4 py-2.5 text-base font-medium text-slate-900 transition-all focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-amber-600">
+            {% for value, label in payment_methods %}
+            <option value="{{ value }}">{{ value|payment_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        {# Finalize Button #}
+        <button type="submit" class="group relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 px-6 py-4 text-lg font-bold text-white shadow-lg shadow-emerald-500/40 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl hover:shadow-emerald-500/50 active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-emerald-500/50">
+          <span class="relative z-10 flex items-center justify-center gap-2">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            إتمام البيع
+          </span>
+          <div class="absolute inset-0 -translate-y-full bg-gradient-to-br from-emerald-600 to-green-700 transition-transform duration-200 group-hover:translate-y-0"></div>
+        </button>
+
+        {# Keyboard Shortcut Hint #}
+        <div class="rounded-lg bg-slate-50 p-3 text-center dark:bg-slate-800/50">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            <kbd class="rounded bg-white px-2 py-1 font-mono text-xs font-semibold text-slate-700 shadow-sm dark:bg-slate-700 dark:text-slate-300">F9</kbd>
+            إتمام البيع السريع
+          </p>
+        </div>
+      </form>
+    </div>
+  </aside>
+</div>
+
+{# Keyboard Shortcuts & Barcode Scanner Script #}
+<script>
+document.addEventListener('keydown', function(e) {
+  // F9 for quick checkout
+  if (e.key === 'F9') {
+    e.preventDefault();
+    document.querySelector('aside form').submit();
+  }
+
+  // ESC to focus barcode input
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    const barcodeInput = document.querySelector('input[name="barcode"]');
+    barcodeInput.value = '';
+    barcodeInput.focus();
+  }
+});
+
+// Auto-focus barcode input after adding to cart
+document.body.addEventListener('htmx:afterSwap', function(event) {
+  if (event.detail.target.id === 'cart-items') {
+    const barcodeInput = document.querySelector('input[name="barcode"]');
+    barcodeInput.value = '';
+    barcodeInput.focus();
+  }
+});
+
+// Barcode scanner optimization: detect rapid input and auto-submit
+(function() {
+  const barcodeInput = document.querySelector('input[name="barcode"]');
+  let barcodeBuffer = '';
+  let lastKeypressTime = 0;
+  const scannerSpeed = 50; // milliseconds between keystrokes for scanner detection
+
+  barcodeInput.addEventListener('keypress', function(e) {
+    const currentTime = new Date().getTime();
+
+    // If Enter key is pressed, let the form submit normally
+    if (e.key === 'Enter') {
+      barcodeBuffer = '';
+      return;
+    }
+
+    // Detect rapid input (typical of barcode scanners)
+    if (currentTime - lastKeypressTime < scannerSpeed) {
+      barcodeBuffer += e.key;
+    } else {
+      barcodeBuffer = e.key;
+    }
+
+    lastKeypressTime = currentTime;
+  });
+
+  // Keep focus on barcode input when page loads
+  window.addEventListener('load', function() {
+    barcodeInput.focus();
+  });
+
+  // Refocus on barcode input when clicking anywhere on the left section
+  const leftSection = document.querySelector('section.space-y-4');
+  if (leftSection) {
+    leftSection.addEventListener('click', function(e) {
+      // Don't refocus if clicking on buttons or other inputs
+      if (!e.target.closest('button') && !e.target.closest('input[name="quantity"]') && !e.target.closest('select')) {
+        barcodeInput.focus();
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

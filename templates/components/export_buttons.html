@@ -1,0 +1,80 @@
+{% comment %}
+Export Buttons Component
+
+Usage:
+  {% include 'components/export_buttons.html' with export_url='catalog:product-list-export' %}
+
+Parameters:
+  - export_url: URL name for the export view (e.g., 'catalog:product-list-export')
+  - Optional: Add custom classes or styles
+
+Features:
+  - CSV and Excel export options
+  - Preserves all query parameters (search, filters)
+  - Arabic labels
+  - Dropdown menu design
+{% endcomment %}
+
+<div class="relative inline-block text-left" x-data="{ open: false }">
+  <button
+    @click="open = !open"
+    @click.away="open = false"
+    type="button"
+    class="inline-flex items-center gap-2 rounded-lg border-2 border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 transition-all hover:bg-emerald-50 dark:border-emerald-700 dark:bg-slate-800 dark:text-emerald-400 dark:hover:bg-slate-700"
+    aria-expanded="false"
+    aria-haspopup="true">
+    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+    </svg>
+    <span>تصدير</span>
+    <svg class="h-4 w-4 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+    </svg>
+  </button>
+
+  <div
+    x-show="open"
+    x-transition:enter="transition ease-out duration-100"
+    x-transition:enter-start="transform opacity-0 scale-95"
+    x-transition:enter-end="transform opacity-100 scale-100"
+    x-transition:leave="transition ease-in duration-75"
+    x-transition:leave-start="transform opacity-100 scale-100"
+    x-transition:leave-end="transform opacity-0 scale-95"
+    class="absolute left-0 z-10 mt-2 w-56 origin-top-left rounded-lg border border-slate-200 bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+    role="menu"
+    aria-orientation="vertical"
+    style="display: none;">
+
+    <div class="py-1" role="none">
+      {# CSV Export #}
+      <a
+        href="{% url export_url %}?format=csv{% for key, value in request.GET.items %}{% if key != 'format' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
+        class="group flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700"
+        role="menuitem">
+        <svg class="h-5 w-5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <div>
+          <div class="font-semibold">تصدير CSV</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">ملف نصي قابل للفتح في Excel</div>
+        </div>
+      </a>
+
+      {# Excel Export #}
+      <a
+        href="{% url export_url %}?format=excel{% for key, value in request.GET.items %}{% if key != 'format' and key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
+        class="group flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700"
+        role="menuitem">
+        <svg class="h-5 w-5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <div>
+          <div class="font-semibold">تصدير Excel</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">ملف Excel منسق (.xlsx)</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>

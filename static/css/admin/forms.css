@@ -1,0 +1,381 @@
+/*
+==============================================
+Admin Form Styles - Al-Ghars Al-Tayeb CRM
+==============================================
+Modern form inputs with refined aesthetics
+Supports: dark mode, validation states, inline help
+==============================================
+*/
+
+/* Text Inputs & Textareas */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+textarea,
+select,
+.vTextField,
+.vLargeTextField,
+.vURLField,
+.vIntegerField,
+.vDateField,
+.vTimeField,
+.vPositiveIntegerField,
+.vBigIntegerField {
+    display: block;
+    width: 100%;
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #1e293b;
+    background-color: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.dark input[type="text"],
+.dark input[type="password"],
+.dark input[type="email"],
+.dark input[type="url"],
+.dark input[type="number"],
+.dark input[type="date"],
+.dark input[type="time"],
+.dark textarea,
+.dark select,
+.dark .vTextField,
+.dark .vLargeTextField,
+.dark .vURLField,
+.dark .vIntegerField,
+.dark .vDateField,
+.dark .vTimeField {
+    background-color: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+/* Focus States */
+input:focus,
+textarea:focus,
+select:focus,
+.vTextField:focus,
+.vLargeTextField:focus {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.dark input:focus,
+.dark textarea:focus,
+.dark select:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+}
+
+/* Textarea specific */
+textarea,
+.vLargeTextField {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Select specific */
+select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+    padding-right: 2.5rem;
+}
+
+.dark select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+}
+
+/* Date/Time specific */
+.vDateField,
+.vTimeField {
+    width: auto;
+    display: inline-block;
+    min-width: 150px;
+}
+
+/* Checkboxes and Radio Buttons */
+input[type="checkbox"],
+input[type="radio"] {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: #3b82f6;
+    border: 2px solid #cbd5e1;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+input[type="radio"] {
+    border-radius: 50%;
+}
+
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+    background-color: #3b82f6;
+    border-color: #3b82f6;
+}
+
+input[type="checkbox"]:focus,
+input[type="radio"]:focus {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Form Rows */
+.form-row {
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-row label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #475569;
+    display: block;
+}
+
+.dark .form-row label {
+    color: #cbd5e1;
+}
+
+/* Required field indicator */
+.form-row label.required::after {
+    content: ' *';
+    color: #ef4444;
+    font-weight: bold;
+}
+
+/* Help text */
+.help,
+.helptext {
+    display: block;
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    color: #64748b;
+    font-style: italic;
+}
+
+.dark .help,
+.dark .helptext {
+    color: #94a3b8;
+}
+
+/* Error messages */
+.errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0 0;
+}
+
+.errorlist li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 0.375rem;
+    color: #991b1b;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.dark .errorlist li {
+    background-color: rgba(239, 68, 68, 0.1);
+    border-color: #7f1d1d;
+    color: #fca5a5;
+}
+
+.errorlist li::before {
+    content: '⚠';
+    font-size: 1rem;
+}
+
+/* Inline forms (for inline editing) */
+.inline-group {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    background-color: #f8fafc;
+}
+
+.dark .inline-group {
+    border-color: #334155;
+    background-color: #1e293b;
+}
+
+.inline-group h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 1rem;
+}
+
+.dark .inline-group h2 {
+    color: #f1f5f9;
+}
+
+.inline-related {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    background-color: white;
+}
+
+.dark .inline-related {
+    border-color: #334155;
+    background-color: #0f172a;
+}
+
+/* Submit Row */
+.submit-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid #e2e8f0;
+    position: sticky;
+    bottom: 0;
+    background-color: white;
+    z-index: 10;
+    padding-bottom: 1rem;
+}
+
+.dark .submit-row {
+    border-color: #334155;
+    background-color: #0f172a;
+}
+
+.submit-row input[type="submit"],
+.submit-row button {
+    cursor: pointer;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    color: white;
+    transition: all 0.2s;
+    border: none;
+    background-color: #64748b;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.submit-row input[type="submit"]:hover,
+.submit-row button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.submit-row input[name="_save"],
+.submit-row input[name="_continue"] {
+    background: linear-gradient(to bottom right, #10b981, #059669);
+}
+
+.submit-row input[name="_save"]:hover,
+.submit-row input[name="_continue"]:hover {
+    background: linear-gradient(to bottom right, #059669, #047857);
+}
+
+.submit-row input[name="_addanother"] {
+    background: linear-gradient(to bottom right, #3b82f6, #2563eb);
+}
+
+.submit-row input[name="_addanother"]:hover {
+    background: linear-gradient(to bottom right, #2563eb, #1d4ed8);
+}
+
+/* Delete Link */
+.submit-row .deletelink,
+.submit-row .deletelink-box {
+    margin-left: auto;
+    color: #ef4444;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    border: 2px solid #fecaca;
+    background-color: #fef2f2;
+    transition: all 0.2s;
+}
+
+.submit-row .deletelink:hover,
+.submit-row .deletelink-box:hover {
+    background-color: #fee2e2;
+    border-color: #fca5a5;
+    color: #dc2626;
+    transform: translateY(-1px);
+}
+
+.dark .submit-row .deletelink,
+.dark .submit-row .deletelink-box {
+    background-color: rgba(239, 68, 68, 0.1);
+    border-color: #7f1d1d;
+    color: #fca5a5;
+}
+
+.dark .submit-row .deletelink:hover,
+.dark .submit-row .deletelink-box:hover {
+    background-color: rgba(239, 68, 68, 0.2);
+    border-color: #991b1b;
+}
+
+/* Fieldsets */
+fieldset.module {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    background-color: white;
+}
+
+.dark fieldset.module {
+    border-color: #334155;
+    background-color: #0f172a;
+}
+
+fieldset.module h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
+    border-bottom: 1px solid #e2e8f0;
+    border-radius: 0.75rem 0.75rem 0 0;
+}
+
+.dark fieldset.module h2 {
+    color: #f1f5f9;
+    background: linear-gradient(to bottom, #1e293b, #0f172a);
+    border-color: #334155;
+}
+
+/* Collapsed fieldsets */
+fieldset.collapsed h2 {
+    border-radius: 0.75rem;
+}
+
+fieldset.collapsed .form-row {
+    display: none;
+}

@@ -1,0 +1,329 @@
+/*
+==============================================
+Admin Base Styles - Al-Ghars Al-Tayeb CRM
+==============================================
+Modern admin interface with refined aesthetics
+Supports: dark mode, professional typography
+==============================================
+*/
+
+/* Global Font */
+body,
+.admin-container {
+    font-family: 'Fira Sans', system-ui, -apple-system, sans-serif;
+}
+
+code,
+pre,
+.vTextField,
+#id_quantity_base {
+    font-family: 'Fira Code', monospace;
+}
+
+/* Layout */
+#content-main {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Toolbar / Add Button */
+.object-tools {
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    list-style: none;
+    padding: 0;
+}
+
+.object-tools li {
+    list-style: none;
+    margin: 0;
+}
+
+.object-tools a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(to bottom right, #10b981, #059669);
+    color: white !important;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.25);
+}
+
+.object-tools a:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(16, 185, 129, 0.35);
+    background: linear-gradient(to bottom right, #059669, #047857);
+}
+
+.object-tools a.addlink::before {
+    content: '+';
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+/* Search Form */
+#changelist-search {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.dark #changelist-search {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+#changelist-search div {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+#changelist-search label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #475569;
+}
+
+.dark #changelist-search label {
+    color: #cbd5e1;
+}
+
+#changelist-search input[type="text"] {
+    flex: 1;
+    min-width: 250px;
+    padding: 0.625rem 1rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    transition: all 0.2s;
+}
+
+#changelist-search input[type="text"]:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.dark #changelist-search input[type="text"] {
+    background-color: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+#changelist-search input[type="submit"] {
+    background: linear-gradient(to bottom right, #3b82f6, #2563eb);
+    color: white;
+    border: none;
+    padding: 0.625rem 1.5rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.25);
+}
+
+#changelist-search input[type="submit"]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(59, 130, 246, 0.35);
+}
+
+/* Filter Sidebar */
+#changelist-filter {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.dark #changelist-filter {
+    background-color: #1e293b;
+    border-color: #334155;
+}
+
+#changelist-filter h2 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin-bottom: 0.75rem;
+}
+
+.dark #changelist-filter h2 {
+    color: #94a3b8;
+}
+
+#changelist-filter h3 {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #475569;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.dark #changelist-filter h3 {
+    color: #cbd5e1;
+}
+
+#changelist-filter ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#changelist-filter li {
+    padding: 0.375rem 0;
+}
+
+#changelist-filter a {
+    color: #64748b;
+    text-decoration: none;
+    font-size: 0.8125rem;
+    transition: color 0.2s;
+}
+
+#changelist-filter a:hover {
+    color: #3b82f6;
+}
+
+.dark #changelist-filter a {
+    color: #94a3b8;
+}
+
+.dark #changelist-filter a:hover {
+    color: #60a5fa;
+}
+
+#changelist-filter li.selected a {
+    color: #3b82f6;
+    font-weight: 600;
+}
+
+.dark #changelist-filter li.selected a {
+    color: #60a5fa;
+}
+
+/* Pagination */
+.paginator {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    color: #64748b;
+}
+
+.dark .paginator {
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+.paginator a,
+.paginator .this-page {
+    padding: 0.5rem 0.75rem;
+    background-color: #f1f5f9;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s;
+    min-width: 36px;
+    text-align: center;
+}
+
+.dark .paginator a,
+.dark .paginator .this-page {
+    background-color: #334155;
+}
+
+.paginator a:hover {
+    background-color: #e2e8f0;
+    color: #1e293b;
+}
+
+.dark .paginator a:hover {
+    background-color: #475569;
+    color: #f1f5f9;
+}
+
+.paginator .this-page {
+    font-weight: bold;
+    color: #0f172a;
+    background-color: #3b82f6;
+    color: white;
+}
+
+.dark .paginator .this-page {
+    background-color: #2563eb;
+}
+
+/* Action Checkbox */
+.action-checkbox-column {
+    width: 2.5rem;
+    text-align: center;
+}
+
+.action-select {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background-color: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.dark .action-select {
+    background-color: rgba(252, 211, 77, 0.1);
+    border-color: #ca8a04;
+}
+
+.action-select label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #78350f;
+}
+
+.dark .action-select label {
+    color: #fde047;
+}
+
+.action-select select {
+    flex: 1;
+    max-width: 250px;
+}
+
+.action-select button {
+    background: linear-gradient(to bottom right, #f59e0b, #d97706);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.action-select button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(245, 158, 11, 0.35);
+}

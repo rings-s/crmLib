@@ -1,0 +1,650 @@
+# Al-Ghars Al-Tayeb CRM - Arabic Translation
+# Copyright (C) 2026 Al-Ghars Al-Tayeb
+# This file is distributed under the same license as the CRM package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Al-Ghars Al-Tayeb CRM 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-02-13 03:38+0300\n"
+"PO-Revision-Date: 2026-02-13 03:30+0300\n"
+"Last-Translator: Claude Sonnet 4.5 <noreply@anthropic.com>\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#: apps/catalog/models.py:14
+msgid "Barcode"
+msgstr "الباركود"
+
+#: apps/catalog/models.py:15
+msgid "Unique product barcode"
+msgstr "باركود المنتج الفريد"
+
+#: apps/catalog/models.py:19 apps/partners/models.py:10
+#: apps/partners/models.py:38
+msgid "Name"
+msgstr "الاسم"
+
+#: apps/catalog/models.py:20
+msgid "Product name"
+msgstr "اسم المنتج"
+
+#: apps/catalog/models.py:25
+msgid "Cost Price"
+msgstr "سعر التكلفة"
+
+#: apps/catalog/models.py:26
+msgid "Purchase cost per base unit"
+msgstr "تكلفة الشراء للوحدة الأساسية"
+
+#: apps/catalog/models.py:31
+msgid "Sale Price"
+msgstr "سعر البيع"
+
+#: apps/catalog/models.py:32
+msgid "Selling price per base unit"
+msgstr "سعر البيع للوحدة الأساسية"
+
+#: apps/catalog/models.py:38
+msgid "Base Unit"
+msgstr "الوحدة الأساسية"
+
+#: apps/catalog/models.py:39
+msgid "Smallest unit for stock tracking"
+msgstr "أصغر وحدة لتتبع المخزون"
+
+#: apps/catalog/models.py:45
+msgid "Reorder Level"
+msgstr "حد إعادة الطلب"
+
+#: apps/catalog/models.py:46
+msgid "Low stock threshold in base units"
+msgstr "عتبة المخزون المنخفض بالوحدات الأساسية"
+
+#: apps/catalog/models.py:50
+msgid "Active"
+msgstr "نشط"
+
+#: apps/catalog/models.py:51
+msgid "Is this product active?"
+msgstr "هل هذا المنتج نشط؟"
+
+#: apps/catalog/models.py:55 apps/catalog/models.py:67
+#: apps/inventory/admin.py:76 apps/inventory/models.py:16
+#: apps/inventory/models.py:45 apps/purchases/models.py:94
+#: apps/sales/models.py:96
+msgid "Product"
+msgstr "المنتج"
+
+#: apps/catalog/models.py:56
+msgid "Products"
+msgstr "المنتجات"
+
+#: apps/catalog/models.py:72 apps/inventory/models.py:62
+#: apps/purchases/models.py:105 apps/sales/models.py:107
+msgid "Unit"
+msgstr "الوحدة"
+
+#: apps/catalog/models.py:73
+msgid "Unit type for conversion"
+msgstr "نوع الوحدة للتحويل"
+
+#: apps/catalog/models.py:78
+msgid "Conversion Factor"
+msgstr "معامل التحويل"
+
+#: apps/catalog/models.py:79
+msgid "How many base units in one unit"
+msgstr "عدد الوحدات الأساسية في وحدة واحدة"
+
+#: apps/catalog/models.py:84
+msgid "Product Unit"
+msgstr "وحدة المنتج"
+
+#: apps/catalog/models.py:85
+msgid "Product Units"
+msgstr "وحدات المنتج"
+
+#: apps/catalog/models.py:89
+msgid "Factor must be greater than zero."
+msgstr "يجب أن يكون المعامل أكبر من الصفر."
+
+#: apps/catalog/models.py:91
+msgid "Base unit must have factor 1."
+msgstr "يجب أن يكون معامل الوحدة الأساسية 1."
+
+#: apps/core/choices.py:6
+msgid "Piece"
+msgstr "قطعة"
+
+#: apps/core/choices.py:7
+msgid "Box"
+msgstr "علبة"
+
+#: apps/core/choices.py:8
+msgid "Dozen"
+msgstr "دزينة"
+
+#: apps/core/choices.py:9
+msgid "Carton"
+msgstr "كرتونة"
+
+#: apps/core/choices.py:13
+msgid "Cash"
+msgstr "نقدي"
+
+#: apps/core/choices.py:14
+msgid "Cheque"
+msgstr "شيك"
+
+#: apps/core/choices.py:15
+msgid "Network"
+msgstr "شبكة"
+
+#: apps/core/choices.py:16
+msgid "Credit"
+msgstr "آجل"
+
+#: apps/core/choices.py:20
+msgid "Purchase"
+msgstr "شراء"
+
+#: apps/core/choices.py:21
+msgid "Sale"
+msgstr "بيع"
+
+#: apps/core/choices.py:22
+msgid "Adjustment"
+msgstr "تعديل"
+
+#: apps/core/choices.py:23
+msgid "Return In"
+msgstr "مرتجع وارد"
+
+#: apps/core/choices.py:24
+msgid "Return Out"
+msgstr "مرتجع صادر"
+
+#: apps/core/decorators.py:43
+msgid "ليس لديك صلاحية للوصول إلى هذه الصفحة"
+msgstr "ليس لديك صلاحية للوصول إلى هذه الصفحة"
+
+#: apps/core/decorators.py:44
+msgid "You don't have permission to access this page"
+msgstr "ليس لديك صلاحية للوصول إلى هذه الصفحة"
+
+#: apps/inventory/admin.py:145 apps/inventory/models.py:50
+msgid "Movement Type"
+msgstr "نوع الحركة"
+
+#: apps/inventory/admin.py:188 apps/inventory/models.py:22
+#: apps/purchases/models.py:99 apps/sales/models.py:101
+msgid "Quantity"
+msgstr "الكمية"
+
+#: apps/inventory/admin.py:204 apps/inventory/models.py:76
+#: apps/sales/models.py:113
+msgid "Unit Price"
+msgstr "سعر الوحدة"
+
+#: apps/inventory/admin.py:222
+msgid "No reference"
+msgstr "لا يوجد مرجع"
+
+#: apps/inventory/admin.py:224 apps/inventory/models.py:82
+msgid "Reference"
+msgstr "المرجع"
+
+#: apps/inventory/admin.py:264 apps/inventory/models.py:87
+#: apps/purchases/models.py:72 apps/sales/models.py:74
+msgid "Created At"
+msgstr "تاريخ الإنشاء"
+
+#: apps/inventory/models.py:23
+msgid "Stock quantity in base units"
+msgstr "كمية المخزون بالوحدات الأساسية"
+
+#: apps/inventory/models.py:27
+msgid "Stock Item"
+msgstr "بند المخزون"
+
+#: apps/inventory/models.py:28
+msgid "Stock Items"
+msgstr "بنود المخزون"
+
+#: apps/inventory/models.py:51
+msgid "Type of stock movement"
+msgstr "نوع حركة المخزون"
+
+#: apps/inventory/models.py:56
+msgid "Quantity (Base)"
+msgstr "الكمية (الأساسية)"
+
+#: apps/inventory/models.py:57
+msgid "Quantity in base units"
+msgstr "الكمية بالوحدات الأساسية"
+
+#: apps/inventory/models.py:63
+msgid "Unit used in transaction"
+msgstr "الوحدة المستخدمة في المعاملة"
+
+#: apps/inventory/models.py:68
+msgid "Unit Quantity"
+msgstr "كمية الوحدة"
+
+#: apps/inventory/models.py:69
+msgid "Quantity in specified unit"
+msgstr "الكمية بالوحدة المحددة"
+
+#: apps/inventory/models.py:77 apps/sales/models.py:114
+msgid "Price per unit"
+msgstr "السعر لكل وحدة"
+
+#: apps/inventory/models.py:83
+msgid "Reference number or note"
+msgstr "رقم المرجع أو ملاحظة"
+
+#: apps/inventory/models.py:91
+msgid "Stock Movement"
+msgstr "حركة المخزون"
+
+#: apps/inventory/models.py:92
+msgid "Stock Movements"
+msgstr "حركات المخزون"
+
+#: apps/inventory/views.py:155
+msgid "Invalid quantity"
+msgstr "كمية غير صالحة"
+
+#: apps/inventory/views.py:159
+msgid "Quantity must be greater than zero"
+msgstr "يجب أن تكون الكمية أكبر من الصفر"
+
+#: apps/inventory/views.py:186
+msgid "Stock count matches current quantity. No adjustment needed."
+msgstr "عدد المخزون يطابق الكمية الحالية. لا حاجة للتعديل."
+
+#: apps/inventory/views.py:189
+msgid "Invalid unit selected"
+msgstr "وحدة غير صالحة"
+
+#: apps/inventory/views.py:192
+msgid "Invalid adjustment type"
+msgstr "نوع تعديل غير صالح"
+
+#: apps/inventory/views.py:210
+msgid "Stock adjusted successfully"
+msgstr "تم تعديل المخزون بنجاح"
+
+#: apps/inventory/views.py:215
+#, python-format
+msgid "Error adjusting stock: %(error)s"
+msgstr "خطأ في تعديل المخزون: %(error)s"
+
+#: apps/partners/models.py:11
+msgid "Supplier name"
+msgstr "اسم المورد"
+
+#: apps/partners/models.py:16 apps/partners/models.py:44
+msgid "Phone"
+msgstr "الهاتف"
+
+#: apps/partners/models.py:17 apps/partners/models.py:45
+msgid "Contact phone number"
+msgstr "رقم هاتف الاتصال"
+
+#: apps/partners/models.py:23 apps/partners/models.py:51
+#: apps/purchases/models.py:60 apps/sales/models.py:62
+msgid "Balance"
+msgstr "الرصيد"
+
+#: apps/partners/models.py:24 apps/partners/models.py:52
+msgid "Outstanding balance"
+msgstr "الرصيد المستحق"
+
+#: apps/partners/models.py:28 apps/purchases/models.py:26
+msgid "Supplier"
+msgstr "المورد"
+
+#: apps/partners/models.py:29
+msgid "Suppliers"
+msgstr "الموردون"
+
+#: apps/partners/models.py:39
+msgid "Customer name"
+msgstr "اسم العميل"
+
+#: apps/partners/models.py:56 apps/sales/models.py:28
+msgid "Customer"
+msgstr "العميل"
+
+#: apps/partners/models.py:57
+msgid "Customers"
+msgstr "العملاء"
+
+#: apps/purchases/models.py:16 apps/sales/models.py:16
+msgid "Invoice Number"
+msgstr "رقم الفاتورة"
+
+#: apps/purchases/models.py:17 apps/sales/models.py:17
+msgid "Unique invoice identifier"
+msgstr "معرف الفاتورة الفريد"
+
+#: apps/purchases/models.py:20 apps/sales/models.py:20
+msgid "Invoice Date"
+msgstr "تاريخ الفاتورة"
+
+#: apps/purchases/models.py:21
+msgid "Date of invoice"
+msgstr "تاريخ الفاتورة"
+
+#: apps/purchases/models.py:27
+msgid "Supplier for this purchase"
+msgstr "المورد لهذه المشترية"
+
+#: apps/purchases/models.py:32 apps/sales/models.py:34
+msgid "Payment Method"
+msgstr "طريقة الدفع"
+
+#: apps/purchases/models.py:33
+msgid "How we paid supplier"
+msgstr "كيف دفعنا للمورد"
+
+#: apps/purchases/models.py:39 apps/sales/models.py:41
+msgid "Total"
+msgstr "الإجمالي"
+
+#: apps/purchases/models.py:40 apps/sales/models.py:42
+msgid "Total invoice amount"
+msgstr "إجمالي مبلغ الفاتورة"
+
+#: apps/purchases/models.py:46 apps/sales/models.py:48
+msgid "Discount"
+msgstr "الخصم"
+
+#: apps/purchases/models.py:47
+msgid "Total discount received"
+msgstr "إجمالي الخصم المستلم"
+
+#: apps/purchases/models.py:53 apps/sales/models.py:55
+msgid "Paid Amount"
+msgstr "المبلغ المدفوع"
+
+#: apps/purchases/models.py:54
+msgid "Amount we paid"
+msgstr "المبلغ الذي دفعناه"
+
+#: apps/purchases/models.py:61 apps/sales/models.py:63
+msgid "Remaining balance"
+msgstr "الرصيد المتبقي"
+
+#: apps/purchases/models.py:67 apps/sales/models.py:69
+msgid "Created By"
+msgstr "أنشئ بواسطة"
+
+#: apps/purchases/models.py:68 apps/sales/models.py:70
+msgid "User who created this invoice"
+msgstr "المستخدم الذي أنشأ هذه الفاتورة"
+
+#: apps/purchases/models.py:77
+msgid "Purchase Invoice"
+msgstr "فاتورة شراء"
+
+#: apps/purchases/models.py:78
+msgid "Purchase Invoices"
+msgstr "فواتير الشراء"
+
+#: apps/purchases/models.py:89 apps/sales/models.py:91
+msgid "Invoice"
+msgstr "الفاتورة"
+
+#: apps/purchases/models.py:100
+msgid "Quantity purchased"
+msgstr "الكمية المشتراة"
+
+#: apps/purchases/models.py:106 apps/sales/models.py:108
+msgid "Unit of measurement"
+msgstr "وحدة القياس"
+
+#: apps/purchases/models.py:111 apps/sales/models.py:119
+msgid "Unit Cost"
+msgstr "تكلفة الوحدة"
+
+#: apps/purchases/models.py:112 apps/sales/models.py:120
+msgid "Cost per unit"
+msgstr "التكلفة لكل وحدة"
+
+#: apps/purchases/models.py:117 apps/sales/models.py:132
+msgid "Line Total"
+msgstr "إجمالي السطر"
+
+#: apps/purchases/models.py:118 apps/sales/models.py:133
+msgid "Total for this line"
+msgstr "الإجمالي لهذا السطر"
+
+#: apps/purchases/models.py:122
+msgid "Purchase Line"
+msgstr "سطر المشتريات"
+
+#: apps/purchases/models.py:123
+msgid "Purchase Lines"
+msgstr "سطور المشتريات"
+
+#: apps/sales/forms.py:17 apps/sales/forms.py:44
+msgid "الباركود مطلوب / Barcode is required"
+msgstr "الباركود مطلوب"
+
+#: apps/sales/forms.py:26
+msgid "الكمية مطلوبة / Quantity is required"
+msgstr "الكمية مطلوبة"
+
+#: apps/sales/forms.py:27
+msgid "كمية غير صالحة / Invalid quantity"
+msgstr "كمية غير صالحة"
+
+#: apps/sales/forms.py:28 apps/sales/forms.py:52
+msgid "الكمية يجب أن تكون أكبر من الصفر / Quantity must be greater than zero"
+msgstr "الكمية يجب أن تكون أكبر من الصفر"
+
+#: apps/sales/forms.py:35
+msgid "الوحدة مطلوبة / Unit is required"
+msgstr "الوحدة مطلوبة"
+
+#: apps/sales/forms.py:36
+msgid "وحدة غير صالحة / Invalid unit"
+msgstr "وحدة غير صالحة"
+
+#: apps/sales/forms.py:66
+msgid "خصم غير صالح / Invalid discount"
+msgstr "خصم غير صالح"
+
+#: apps/sales/forms.py:67
+msgid "الخصم لا يمكن أن يكون سالبًا / Discount cannot be negative"
+msgstr "الخصم لا يمكن أن يكون سالبًا"
+
+#: apps/sales/forms.py:76
+msgid "المبلغ المدفوع مطلوب / Paid amount is required"
+msgstr "المبلغ المدفوع مطلوب"
+
+#: apps/sales/forms.py:77
+msgid "مبلغ غير صالح / Invalid paid amount"
+msgstr "مبلغ غير صالح"
+
+#: apps/sales/forms.py:78
+msgid "المبلغ المدفوع لا يمكن أن يكون سالبًا / Paid amount cannot be negative"
+msgstr "المبلغ المدفوع لا يمكن أن يكون سالبًا"
+
+#: apps/sales/forms.py:86
+msgid "طريقة الدفع مطلوبة / Payment method is required"
+msgstr "طريقة الدفع مطلوبة"
+
+#: apps/sales/forms.py:87
+msgid "طريقة دفع غير صالحة / Invalid payment method"
+msgstr "طريقة دفع غير صالحة"
+
+#: apps/sales/forms.py:102
+msgid ""
+"الخصم لا يمكن أن يكون أكبر من الإجمالي / Discount cannot be greater than "
+"total"
+msgstr "الخصم لا يمكن أن يكون أكبر من الإجمالي"
+
+#: apps/sales/forms.py:121
+msgid "المبلغ المدفوع أقل من المطلوب / Paid amount is less than required"
+msgstr "المبلغ المدفوع أقل من المطلوب"
+
+#: apps/sales/models.py:21
+msgid "Date and time of invoice"
+msgstr "تاريخ ووقت الفاتورة"
+
+#: apps/sales/models.py:29
+msgid "Customer for this sale"
+msgstr "العميل لهذه المبيعة"
+
+#: apps/sales/models.py:35
+msgid "How customer paid"
+msgstr "كيف دفع العميل"
+
+#: apps/sales/models.py:49
+msgid "Total discount applied"
+msgstr "إجمالي الخصم المطبق"
+
+#: apps/sales/models.py:56
+msgid "Amount paid by customer"
+msgstr "المبلغ المدفوع من العميل"
+
+#: apps/sales/models.py:79
+msgid "Sale Invoice"
+msgstr "فاتورة بيع"
+
+#: apps/sales/models.py:80
+msgid "Sale Invoices"
+msgstr "فواتير البيع"
+
+#: apps/sales/models.py:102
+msgid "Quantity sold"
+msgstr "الكمية المباعة"
+
+#: apps/sales/models.py:126
+msgid "Line Discount"
+msgstr "خصم السطر"
+
+#: apps/sales/models.py:127
+msgid "Discount for this line"
+msgstr "الخصم لهذا السطر"
+
+#: apps/sales/models.py:137
+msgid "Sale Line"
+msgstr "سطر المبيعات"
+
+#: apps/sales/models.py:138
+msgid "Sale Lines"
+msgstr "سطور المبيعات"
+
+#: crm/admin.py:18
+msgid "Al-Ghars Al-Tayeb CRM"
+msgstr "نظام الغرس الطيب لإدارة الأعمال"
+
+#: crm/admin.py:19
+msgid "CRM Admin"
+msgstr "لوحة الإدارة"
+
+#: crm/admin.py:20
+msgid "Dashboard"
+msgstr "لوحة التحكم"
+
+#: crm/admin.py:79 crm/admin.py:80
+msgid "Walk-in"
+msgstr "زبون عادي"
+
+#: templates/admin/base.html:5
+msgid "Django site admin"
+msgstr "لوحة إدارة الموقع"
+
+#: templates/admin/change_form.html:186 templates/admin/change_list.html:226
+msgid "Please correct the error below."
+msgstr "يرجى تصحيح الخطأ أدناه."
+
+#: templates/admin/change_form.html:188
+msgid "Please correct the errors below."
+msgstr "يرجى تصحيح الأخطاء أدناه."
+
+#: templates/admin/change_list.html:250
+msgid "Filters"
+msgstr "الفلاتر"
+
+#: templates/admin/change_list.html:262
+msgid "Clear all filters"
+msgstr "مسح جميع الفلاتر"
+
+#: templates/admin/delete_confirmation.html:7
+msgid "Home"
+msgstr "الرئيسية"
+
+#: templates/admin/delete_confirmation.html:22
+msgid "Delete"
+msgstr "حذف"
+
+#: templates/admin/delete_confirmation.html:38
+msgid "Are you sure?"
+msgstr "هل أنت متأكد؟"
+
+#: templates/admin/delete_confirmation.html:41
+msgid "Are you sure you want to delete the"
+msgstr "هل أنت متأكد أنك تريد حذف"
+
+#: templates/admin/delete_confirmation.html:44
+msgid "All of the following related items will be deleted:"
+msgstr "سيتم حذف جميع العناصر ذات الصلة التالية:"
+
+#: templates/admin/delete_confirmation.html:58
+msgid "No, take me back"
+msgstr "لا، ارجع"
+
+#: templates/admin/delete_confirmation.html:60
+#, fuzzy
+#| msgid "Yes, I'm sure"
+msgid "Yes, I’m sure"
+msgstr "نعم، أنا متأكد"
+
+#: templates/admin/inventory/stockmove/change_list.html:513
+msgid "Stock Movement History"
+msgstr "سجل حركات المخزون"
+
+#: templates/admin/inventory/stockmove/change_list.html:515
+msgid "Complete audit trail of all inventory transactions"
+msgstr "سجل مراجعة كامل لجميع معاملات المخزون"
+
+#: templates/admin/inventory/stockmove/change_list.html:525
+msgid "Purchases"
+msgstr "المشتريات"
+
+#: templates/admin/inventory/stockmove/change_list.html:535
+msgid "Sales"
+msgstr "المبيعات"
+
+#: templates/admin/inventory/stockmove/change_list.html:546
+msgid "Adjustments"
+msgstr "التعديلات"
+
+#: templates/admin/inventory/stockmove/change_list.html:556
+msgid "Returns"
+msgstr "المرتجعات"
+
+#: templates/admin/inventory/stockmove/change_list.html:568
+msgid "Audit Trail - Read Only"
+msgstr "سجل المراجعة - للقراءة فقط"
+
+#: templates/admin/inventory/stockmove/change_list.html:571
+msgid ""
+"Stock movements are automatically generated by the system and cannot be "
+"manually created, edited, or deleted. This ensures data integrity and "
+"provides a complete audit trail of all inventory transactions."
+msgstr ""
+"يتم إنشاء حركات المخزون تلقائيًا بواسطة النظام ولا يمكن إنشاؤها أو تحريرها أو "
+"حذفها يدويًا. هذا يضمن سلامة البيانات ويوفر سجل مراجعة كامل لجميع معاملات "
+"المخزون."

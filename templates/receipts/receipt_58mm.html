@@ -1,0 +1,387 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+{% load labels %}
+
+{% block extra_head %}
+<style>
+  /* ============================================
+     THERMAL RECEIPT - 58MM COMPACT DESIGN
+     Optimized for narrow thermal paper
+     ============================================ */
+
+  @page {
+    size: 58mm auto;
+    margin: 0;
+  }
+
+  @media print {
+    body {
+      margin: 0;
+      padding: 0;
+      background: white;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #f5f5f5;
+  }
+
+  .receipt-wrapper {
+    max-width: 58mm;
+    margin: 15px auto;
+    background: white;
+    padding: 8mm 3mm;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  @media print {
+    .receipt-wrapper {
+      margin: 0;
+      padding: 5mm 2mm;
+      box-shadow: none;
+    }
+  }
+
+  /* HEADER */
+  .receipt-header {
+    text-align: center;
+    margin-bottom: 5mm;
+    padding-bottom: 3mm;
+    border-bottom: 2px solid #000;
+  }
+
+  .store-logo {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    margin: 0 0 1mm 0;
+    color: #000;
+  }
+
+  .store-logo-ar {
+    font-size: 15px;
+  }
+
+  .store-info {
+    font-size: 8px;
+    line-height: 1.4;
+    color: #333;
+    margin: 0.5mm 0;
+  }
+
+  /* INVOICE META */
+  .invoice-meta {
+    margin: 3mm 0;
+    padding: 2mm 0;
+    border-bottom: 1px dashed #999;
+  }
+
+  .invoice-number {
+    font-family: 'Courier New', Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 1mm;
+    color: #000;
+  }
+
+  .invoice-detail {
+    font-size: 8px;
+    display: flex;
+    justify-content: space-between;
+    margin: 0.5mm 0;
+    color: #555;
+  }
+
+  .invoice-detail-label {
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .invoice-detail-value {
+    font-family: 'Courier New', Consolas, monospace;
+  }
+
+  /* ITEMS TABLE - COMPACT GRID */
+  .items-section {
+    margin: 3mm 0;
+  }
+
+  .items-header {
+    display: grid;
+    grid-template-columns: 1fr 35px 42px;
+    gap: 2px;
+    padding: 1.5mm 0;
+    border-bottom: 1px solid #000;
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .items-header-cell.align-right {
+    text-align: right;
+  }
+
+  .item-row {
+    display: grid;
+    grid-template-columns: 1fr 35px 42px;
+    gap: 2px;
+    padding: 2mm 0;
+    border-bottom: 1px dotted #ddd;
+    font-size: 9px;
+    line-height: 1.2;
+  }
+
+  .item-row:last-child {
+    border-bottom: none;
+  }
+
+  .item-name {
+    font-weight: 600;
+    color: #000;
+    word-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .item-qty,
+  .item-total {
+    font-family: 'Courier New', Consolas, monospace;
+    font-size: 9px;
+    text-align: right;
+    color: #000;
+    white-space: nowrap;
+  }
+
+  .item-total {
+    font-weight: 700;
+  }
+
+  /* TOTALS */
+  .totals-section {
+    margin: 3mm 0;
+    padding-top: 2mm;
+    border-top: 1px dashed #000;
+  }
+
+  .total-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 1mm 0;
+    font-size: 10px;
+  }
+
+  .total-label {
+    font-weight: 600;
+    color: #000;
+  }
+
+  .total-value {
+    font-family: 'Courier New', Consolas, monospace;
+    font-weight: 700;
+    color: #000;
+    min-width: 45px;
+    text-align: right;
+  }
+
+  .total-line.grand-total {
+    border-top: 2px solid #000;
+    border-bottom: 2px solid #000;
+    padding: 2mm 0;
+    margin-top: 1mm;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .total-line.grand-total .total-value {
+    font-size: 14px;
+  }
+
+  /* PAYMENT */
+  .payment-section {
+    margin: 3mm 0;
+    padding: 2mm 0;
+    border-top: 1px dashed #999;
+    font-size: 9px;
+  }
+
+  .payment-line {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+
+  .payment-method-value {
+    font-family: 'Courier New', Consolas, monospace;
+  }
+
+  /* FOOTER */
+  .receipt-footer {
+    text-align: center;
+    margin-top: 4mm;
+    padding-top: 3mm;
+    border-top: 1px dashed #999;
+  }
+
+  .thank-you {
+    font-size: 11px;
+    font-weight: 700;
+    margin: 2mm 0;
+    color: #000;
+  }
+
+  .store-contact {
+    font-size: 8px;
+    color: #666;
+    margin: 1.5mm 0;
+  }
+
+  .developer-credit {
+    margin-top: 3mm;
+    padding-top: 2mm;
+    border-top: 1px solid #eee;
+    font-size: 7px;
+    color: #888;
+    font-weight: 600;
+  }
+
+  /* DIVIDERS */
+  .divider {
+    text-align: center;
+    margin: 3mm 0;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    color: #999;
+  }
+</style>
+{% endblock %}
+
+{% block body_class %}bg-white text-black{% endblock %}
+{% block main_class %}p-0 max-w-none{% endblock %}
+{% block header %}{% endblock %}
+
+{% block content %}
+<div class="receipt-wrapper">
+
+  <!-- HEADER -->
+  <div class="receipt-header">
+    
+    <div class="store-logo store-logo-ar">الغرس الطيب</div>
+    
+    <div class="store-info">هاتف: +966 XX XXX XXXX</div>
+  </div>
+
+  <!-- INVOICE META -->
+  <div class="invoice-meta">
+    <div class="invoice-number">
+      فاتورة #{{ invoice.invoice_number }}
+    </div>
+    <div class="invoice-detail">
+      <span class="invoice-detail-label">التاريخ</span>
+      <span class="invoice-detail-value">{{ invoice.invoice_date|date:"Y-m-d H:i" }}</span>
+    </div>
+    {% if request.user %}
+    <div class="invoice-detail">
+      <span class="invoice-detail-label">الكاشير</span>
+      <span class="invoice-detail-value">{{ request.user.username }}</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="divider">════════════════</div>
+
+  <!-- ITEMS TABLE -->
+  <div class="items-section">
+    <div class="items-header">
+      <div class="items-header-cell">الصنف</div>
+      <div class="items-header-cell align-right">الكمية</div>
+      <div class="items-header-cell align-right">المجموع</div>
+    </div>
+
+    {% for line in invoice.lines.all %}
+    <div class="item-row">
+      <div class="item-name">{{ line.product.name }}</div>
+      <div class="item-qty">{{ line.quantity|floatformat:0 }}</div>
+      <div class="item-total">{{ line.line_total|floatformat:2 }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- TOTALS -->
+  <div class="totals-section">
+    <div class="total-line">
+      <span class="total-label">الإجمالي</span>
+      <span class="total-value">{{ invoice.subtotal|floatformat:2 }}</span>
+    </div>
+
+    {% if invoice.discount %}
+    <div class="total-line">
+      <span class="total-label">الخصم</span>
+      <span class="total-value">-{{ invoice.discount|floatformat:2 }}</span>
+    </div>
+    {% endif %}
+
+    <div class="total-line grand-total">
+      <span class="total-label">المجموع</span>
+      <span class="total-value">{{ invoice.total|floatformat:2 }}</span>
+    </div>
+
+    <div class="total-line">
+      <span class="total-label">المدفوع</span>
+      <span class="total-value">{{ invoice.paid_amount|floatformat:2 }}</span>
+    </div>
+
+    {% if invoice.change_amount > 0 %}
+    <div class="total-line">
+      <span class="total-label">الباقي</span>
+      <span class="total-value">{{ invoice.change_amount|floatformat:2 }}</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- PAYMENT -->
+  <div class="payment-section">
+    <div class="payment-line">
+      <span>الدفع</span>
+      <span class="payment-method-value">{{ invoice.payment_method|payment_label }}</span>
+    </div>
+  </div>
+
+  <div class="divider">════════════════</div>
+
+  <!-- FOOTER -->
+  <div class="receipt-footer">
+    <div class="thank-you">
+      
+        شكراً لكم!
+      
+    </div>
+
+    <div class="store-contact">
+      الغرس الطيب
+    </div>
+
+    <div class="developer-credit">
+      
+        التطوير: أحمد بشير
+      
+    </div>
+  </div>
+
+</div>
+
+<script>
+  window.onload = function() {
+    setTimeout(function() {
+      window.print();
+    }, 500);
+  };
+</script>
+{% endblock %}

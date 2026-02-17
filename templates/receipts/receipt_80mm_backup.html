@@ -1,0 +1,364 @@
+{% extends "base/base.html" %}
+{% load i18n %}
+{% load labels %}
+
+{% block extra_head %}
+<style>
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  @media print {
+    body {
+      margin: 0;
+      padding: 8px;
+      font-family: "Fira Sans", "Tahoma", "Arial", sans-serif;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #000;
+      background: #fff;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+  }
+
+  body {
+    font-family: "Fira Sans", "Tahoma", "Arial", sans-serif;
+    margin: 0;
+    padding: 10px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .receipt-container {
+    max-width: 80mm;
+    margin: 0 auto;
+  }
+
+  /* Header Section */
+  .receipt-header {
+    text-align: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .store-name {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0 0 4px 0;
+    letter-spacing: 0.5px;
+  }
+
+  .store-name-ar {
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+
+  .store-info {
+    font-size: 10px;
+    color: #444;
+    margin: 2px 0;
+  }
+
+  /* Invoice Info Section */
+  .invoice-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin: 10px 0;
+    padding: 8px 0;
+    border-bottom: 1px dashed #999;
+  }
+
+  .invoice-details {
+    flex: 1;
+  }
+
+  .invoice-number {
+    font-family: "Fira Code", "Courier New", monospace;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+
+  .invoice-date,
+  .invoice-cashier {
+    font-size: 10px;
+    color: #555;
+    margin: 2px 0;
+  }
+
+  /* Items Table */
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+  }
+
+  .items-table thead {
+    border-bottom: 1px solid #000;
+  }
+
+  .items-table th {
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    padding: 4px 2px;
+    text-align: right;
+  }
+
+  .items-table th.text-right {
+    text-align: right;
+  }
+
+  .items-table td {
+    padding: 6px 2px;
+    font-size: 11px;
+    border-bottom: 1px dotted #ddd;
+  }
+
+  .item-name {
+    font-weight: 500;
+  }
+
+  .item-qty {
+    font-family: "Fira Code", "Courier New", monospace;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .item-price,
+  .item-total {
+    font-family: "Fira Code", "Courier New", monospace;
+    text-align: right;
+  }
+
+  .item-total {
+    font-weight: bold;
+  }
+
+  /* Totals Section */
+  .totals-section {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #000;
+  }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 11px;
+  }
+
+  .total-row.grand-total {
+    border-top: 2px solid #000;
+    border-bottom: 2px solid #000;
+    padding: 8px 0;
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: bold;
+  }
+
+  .total-label {
+    font-weight: 500;
+  }
+
+  .total-value {
+    font-family: "Fira Code", "Courier New", monospace;
+    font-weight: bold;
+  }
+
+  /* Payment Info */
+  .payment-info {
+    margin: 10px 0;
+    padding: 8px 0;
+    border-top: 1px dashed #999;
+    font-size: 10px;
+  }
+
+  .payment-method {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  .receipt-footer {
+    text-align: center;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #999;
+  }
+
+  .thank-you {
+    font-size: 13px;
+    font-weight: bold;
+    margin: 8px 0;
+  }
+
+  .return-policy,
+  .store-contact {
+    font-size: 9px;
+    color: #666;
+    margin: 4px 0;
+  }
+
+  .divider {
+    text-align: center;
+    margin: 8px 0;
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+
+  /* Monospace utility */
+  .mono {
+    font-family: "Fira Code", "Courier New", monospace;
+    direction: ltr;
+    text-align: left;
+  }
+</style>
+{% endblock %}
+
+{% block body_class %}bg-white text-black{% endblock %}
+{% block main_class %}p-0 max-w-none{% endblock %}
+{% block header %}{% endblock %}
+
+{% block content %}
+<div class="receipt-container">
+  {# Header #}
+  <div class="receipt-header">
+    
+    <div class="store-name store-name-ar">الغرس الطيب</div>
+    
+    <div class="store-info">هاتف: +966 XX XXX XXXX</div>
+    <div class="store-info">العنوان: المملكة العربية السعودية</div>
+  </div>
+
+  {# Invoice Info #}
+  <div class="invoice-info">
+    <div class="invoice-details">
+      <div class="invoice-number">
+        فاتورة #{{ invoice.invoice_number }}
+      </div>
+      <div class="invoice-date">
+        التاريخ: {{ invoice.invoice_date|date:"Y-m-d H:i" }}
+      </div>
+      {% if request.user %}
+      <div class="invoice-cashier">
+        الكاشير: {{ request.user.username }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="divider">═══════════════════</div>
+
+  {# Items Table #}
+  <table class="items-table">
+    <thead>
+      <tr>
+        <th style="width: 45%;">الصنف</th>
+        <th class="text-right" style="width: 20%;">الكمية</th>
+        <th class="text-right" style="width: 15%;">السعر</th>
+        <th class="text-right" style="width: 20%;">الإجمالي</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in invoice.lines.all %}
+      <tr>
+        <td class="item-name">{{ line.product.name }}</td>
+        <td class="item-qty">{{ line.quantity }} {{ line.unit|unit_label }}</td>
+        <td class="item-price mono">{{ line.unit_price }}</td>
+        <td class="item-total mono">{{ line.line_total }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {# Totals #}
+  <div class="totals-section">
+    <div class="total-row">
+      <span class="total-label">الإجمالي الفرعي:</span>
+      <span class="total-value mono">{{ invoice.total }}</span>
+    </div>
+
+    {% if invoice.discount %}
+    <div class="total-row">
+      <span class="total-label">الخصم:</span>
+      <span class="total-value mono">-{{ invoice.discount }}</span>
+    </div>
+    {% endif %}
+
+    <div class="total-row grand-total">
+      <span class="total-label">المجموع النهائي:</span>
+      <span class="total-value mono">{{ invoice.total|add:invoice.discount|floatformat:2 }}</span>
+    </div>
+
+    <div class="total-row">
+      <span class="total-label">المدفوع:</span>
+      <span class="total-value mono">{{ invoice.paid_amount }}</span>
+    </div>
+
+    {% if invoice.balance != 0 %}
+    <div class="total-row">
+      <span class="total-label">
+        {% if invoice.balance < 0 %}
+          الباقي:
+        {% else %}
+          المتبقي:
+        {% endif %}
+      </span>
+      <span class="total-value mono">{{ invoice.balance|floatformat:2 }}</span>
+    </div>
+    {% endif %}
+  </div>
+
+  {# Payment Method #}
+  <div class="payment-info">
+    <div class="payment-method">
+      <span>طريقة الدفع:</span>
+      <span class="mono">{{ invoice.payment_method|payment_label }}</span>
+    </div>
+  </div>
+
+  <div class="divider">═══════════════════</div>
+
+  {# Footer #}
+  <div class="receipt-footer">
+    <div class="thank-you">
+      
+        شكراً لتعاملكم معنا!
+      
+    </div>
+
+    <div class="store-contact">
+      
+        زورونا: www.alghars-altayeb.com
+      
+    </div>
+
+    <div style="margin-top: 12px; font-size: 9px; color: #666; font-weight: 500;">
+      
+        تم التطوير بواسطة: أحمد بشير
+      
+    </div>
+  </div>
+</div>
+
+{# Auto-print script #}
+<script>
+  window.onload = function() {
+    // Auto-print after a short delay to ensure rendering is complete
+    setTimeout(function() {
+      window.print();
+    }, 500);
+  };
+</script>
+{% endblock %}

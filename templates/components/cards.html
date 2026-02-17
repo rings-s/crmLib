@@ -1,0 +1,141 @@
+{% comment %}
+==============================================
+Card Components - Al-Ghars Al-Tayeb CRM
+==============================================
+Professional card layouts with refined aesthetics
+Supports: dark mode, RTL, elevated/bordered variants
+==============================================
+{% endcomment %}
+
+{% comment %}
+Usage:
+{% include "components/cards.html" with card_type="default" card_title="Title" card_body="Content" %}
+{% include "components/cards.html" with card_type="elevated" card_title="Stats" card_value="1,234" %}
+{% endcomment %}
+
+{% load i18n %}
+
+{% if card_type == "elevated" %}
+  {# Elevated Card - Prominent shadow with gradient border accent #}
+  <div class="group relative overflow-hidden rounded-xl bg-white shadow-lg shadow-slate-200/50 transition-all duration-300 hover:shadow-xl hover:shadow-slate-200/60 dark:bg-slate-900 dark:shadow-slate-950/30 dark:hover:shadow-slate-950/50 {% if card_clickable %}cursor-pointer{% endif %}" {% if card_clickable %}role="button" tabindex="0"{% endif %}>
+    {# Subtle gradient accent bar #}
+    <div class="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+
+    {% if card_header %}
+    <div class="border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+      {% if card_title %}
+      <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ card_title }}</h3>
+      {% endif %}
+      {% if card_subtitle %}
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ card_subtitle }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="p-6">
+      {{ card_body|default:"محتوى البطاقة" }}
+      {% if card_value %}
+      <div class="mt-2 text-3xl font-bold text-slate-900 dark:text-white">{{ card_value }}</div>
+      {% endif %}
+      {% if card_label %}
+      <div class="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">{{ card_label }}</div>
+      {% endif %}
+    </div>
+
+    {% if card_footer %}
+    <div class="border-t border-slate-100 bg-slate-50/50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/30">
+      {{ card_footer }}
+    </div>
+    {% endif %}
+  </div>
+
+{% elif card_type == "bordered" %}
+  {# Bordered Card - Subtle border with no shadow #}
+  <div class="group overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-300 hover:border-amber-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-amber-700 {% if card_clickable %}cursor-pointer{% endif %}" {% if card_clickable %}role="button" tabindex="0"{% endif %}>
+    {% if card_header %}
+    <div class="border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+      {% if card_title %}
+      <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ card_title }}</h3>
+      {% endif %}
+      {% if card_subtitle %}
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ card_subtitle }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="p-6">
+      {{ card_body|default:"محتوى البطاقة" }}
+      {% if card_value %}
+      <div class="mt-2 text-3xl font-bold text-slate-900 dark:text-white">{{ card_value }}</div>
+      {% endif %}
+      {% if card_label %}
+      <div class="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">{{ card_label }}</div>
+      {% endif %}
+    </div>
+
+    {% if card_footer %}
+    <div class="border-t border-slate-100 bg-slate-50/50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/30">
+      {{ card_footer }}
+    </div>
+    {% endif %}
+  </div>
+
+{% elif card_type == "stat" %}
+  {# Stat Card - Compact statistics display #}
+  <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-md hover:border-amber-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-amber-700 {% if card_clickable %}cursor-pointer{% endif %}" {% if card_clickable %}role="button" tabindex="0"{% endif %}>
+    <div class="flex items-start justify-between">
+      <div class="flex-1">
+        {% if card_label %}
+        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">{{ card_label }}</p>
+        {% endif %}
+        {% if card_value %}
+        <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{{ card_value }}</p>
+        {% endif %}
+        {% if card_change %}
+        <p class="mt-2 flex items-center gap-1 text-sm {% if card_change_positive %}text-emerald-600 dark:text-emerald-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+          {% if card_change_positive %}
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+          {% else %}
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+          </svg>
+          {% endif %}
+          <span class="font-semibold">{{ card_change }}</span>
+        </p>
+        {% endif %}
+      </div>
+      {% if card_icon %}
+      <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br from-amber-100 to-orange-100 text-amber-600 dark:from-amber-900/30 dark:to-orange-900/30 dark:text-amber-400">
+        {{ card_icon }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+{% else %}
+  {# Default Card - Subtle shadow #}
+  <div class="overflow-hidden rounded-xl bg-white shadow-sm shadow-slate-200/50 transition-all duration-300 hover:shadow-md dark:bg-slate-900 dark:shadow-slate-950/20 {% if card_clickable %}cursor-pointer{% endif %}" {% if card_clickable %}role="button" tabindex="0"{% endif %}>
+    {% if card_header %}
+    <div class="border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+      {% if card_title %}
+      <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ card_title }}</h3>
+      {% endif %}
+      {% if card_subtitle %}
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ card_subtitle }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="p-6">
+      {{ card_body|default:"محتوى البطاقة" }}
+    </div>
+
+    {% if card_footer %}
+    <div class="border-t border-slate-100 bg-slate-50/50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/30">
+      {{ card_footer }}
+    </div>
+    {% endif %}
+  </div>
+{% endif %}

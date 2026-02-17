@@ -1,0 +1,375 @@
+/*
+==============================================
+Admin Dashboard Styles - Al-Ghars Al-Tayeb CRM
+==============================================
+Dashboard-specific styles for statistics and widgets
+Supports: dark mode, stat cards, charts
+==============================================
+*/
+
+/* Dashboard Grid */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* Stat Cards */
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid #e2e8f0;
+    background-color: white;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.dark .stat-card {
+    border-color: #334155;
+    background-color: #0f172a;
+}
+
+.stat-card-icon {
+    display: flex;
+    align-items: center;
+    justify-center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.stat-card-icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.stat-card-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #64748b;
+    margin-bottom: 0.5rem;
+}
+
+.dark .stat-card-label {
+    color: #94a3b8;
+}
+
+.stat-card-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e293b;
+    font-family: 'Fira Code', monospace;
+    line-height: 1;
+}
+
+.dark .stat-card-value {
+    color: #f1f5f9;
+}
+
+.stat-card-change {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.stat-card-change.positive {
+    color: #10b981;
+}
+
+.stat-card-change.negative {
+    color: #ef4444;
+}
+
+/* Stat card variants */
+.stat-card.primary .stat-card-icon {
+    background: linear-gradient(to bottom right, #dbeafe, #bfdbfe);
+    color: #1e40af;
+}
+
+.dark .stat-card.primary .stat-card-icon {
+    background: linear-gradient(to bottom right, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.2));
+    color: #60a5fa;
+}
+
+.stat-card.success .stat-card-icon {
+    background: linear-gradient(to bottom right, #d1fae5, #a7f3d0);
+    color: #047857;
+}
+
+.dark .stat-card.success .stat-card-icon {
+    background: linear-gradient(to bottom right, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+    color: #34d399;
+}
+
+.stat-card.warning .stat-card-icon {
+    background: linear-gradient(to bottom right, #fef3c7, #fde68a);
+    color: #b45309;
+}
+
+.dark .stat-card.warning .stat-card-icon {
+    background: linear-gradient(to bottom right, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.2));
+    color: #fbbf24;
+}
+
+.stat-card.danger .stat-card-icon {
+    background: linear-gradient(to bottom right, #fee2e2, #fecaca);
+    color: #b91c1c;
+}
+
+.dark .stat-card.danger .stat-card-icon {
+    background: linear-gradient(to bottom right, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+    color: #f87171;
+}
+
+/* Quick Actions */
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.quick-action-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    border: 2px dashed #e2e8f0;
+    background-color: #f8fafc;
+    text-decoration: none;
+    transition: all 0.2s;
+    min-height: 120px;
+}
+
+.quick-action-card:hover {
+    border-color: #3b82f6;
+    background-color: #eff6ff;
+    transform: translateY(-2px);
+}
+
+.dark .quick-action-card {
+    border-color: #334155;
+    background-color: #1e293b;
+}
+
+.dark .quick-action-card:hover {
+    border-color: #60a5fa;
+    background-color: rgba(59, 130, 246, 0.1);
+}
+
+.quick-action-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(to bottom right, #3b82f6, #2563eb);
+    color: white;
+    margin-bottom: 0.75rem;
+}
+
+.quick-action-card:hover .quick-action-icon {
+    transform: scale(1.1);
+}
+
+.quick-action-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #475569;
+    text-align: center;
+}
+
+.dark .quick-action-label {
+    color: #cbd5e1;
+}
+
+/* Recent Activity Timeline */
+.activity-timeline {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background-color: white;
+    padding: 1.5rem;
+}
+
+.dark .activity-timeline {
+    border-color: #334155;
+    background-color: #0f172a;
+}
+
+.activity-timeline h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 1.5rem;
+}
+
+.dark .activity-timeline h2 {
+    color: #f1f5f9;
+}
+
+.activity-item {
+    position: relative;
+    padding-left: 2rem;
+    padding-bottom: 1.5rem;
+    border-left: 2px solid #e2e8f0;
+}
+
+.dark .activity-item {
+    border-color: #334155;
+}
+
+.activity-item:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+}
+
+.activity-item::before {
+    content: '';
+    position: absolute;
+    left: -0.375rem;
+    top: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background-color: #3b82f6;
+    border: 2px solid white;
+}
+
+.dark .activity-item::before {
+    border-color: #0f172a;
+}
+
+.activity-time {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-bottom: 0.25rem;
+}
+
+.dark .activity-time {
+    color: #94a3b8;
+}
+
+.activity-content {
+    font-size: 0.875rem;
+    color: #475569;
+}
+
+.dark .activity-content {
+    color: #cbd5e1;
+}
+
+/* Module list (Django default dashboard modules) */
+.module {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background-color: white;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.dark .module {
+    border-color: #334155;
+    background-color: #0f172a;
+}
+
+.module h2 {
+    background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
+    color: #1e293b;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 1rem 1.5rem;
+    margin: 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.dark .module h2 {
+    background: linear-gradient(to bottom, #1e293b, #0f172a);
+    color: #f1f5f9;
+    border-color: #334155;
+}
+
+.module caption {
+    display: none;
+}
+
+.module table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.module table th,
+.module table td {
+    padding: 0.875rem 1.5rem;
+    text-align: left;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.dark .module table th,
+.dark .module table td {
+    border-color: #1e293b;
+}
+
+.module table th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: #f8fafc;
+}
+
+.dark .module table th {
+    color: #94a3b8;
+    background-color: #1e293b;
+}
+
+.module table td {
+    font-size: 0.875rem;
+    color: #475569;
+}
+
+.dark .module table td {
+    color: #cbd5e1;
+}
+
+.module table tr:hover td {
+    background-color: #f8fafc;
+}
+
+.dark .module table tr:hover td {
+    background-color: #1e293b;
+}
+
+.module table td a {
+    color: #3b82f6;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.module table td a:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+.dark .module table td a {
+    color: #60a5fa;
+}
+
+.dark .module table td a:hover {
+    color: #3b82f6;
+}

@@ -1,0 +1,228 @@
+{% extends "admin/base.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block extrahead %}
+{{ block.super }}
+<script src="{% url 'admin:jsi18n' %}"></script>
+{{ media }}
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    /* Form Row Enhancements */
+    .form-row {
+        padding: 1rem;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        transition: background-color 0.15s ease;
+    }
+
+    .dark .form-row {
+        border-bottom-color: #334155;
+    }
+
+    .form-row:hover {
+        background-color: #f8fafc;
+    }
+
+    .dark .form-row:hover {
+        background-color: rgba(248, 250, 252, 0.05);
+    }
+
+    .form-row:last-child {
+        border-bottom: none;
+    }
+
+    @media (min-width: 768px) {
+        .form-row {
+            flex-direction: row;
+            align-items: flex-start;
+        }
+
+        .form-row>div {
+            flex: 1;
+        }
+
+        .form-row label {
+            width: 180px;
+            flex-shrink: 0;
+            font-weight: 600;
+            color: #475569;
+            padding-top: 0.625rem;
+        }
+
+        .dark .form-row label {
+            color: #cbd5e1;
+        }
+    }
+
+    fieldset.module {
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        background: white;
+        overflow: hidden;
+    }
+
+    .dark fieldset.module {
+        border-color: #334155;
+        background: #1e293b;
+    }
+
+    fieldset.module h2 {
+        background-color: #f8fafc;
+        color: #334155;
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border-bottom: 1px solid #e2e8f0;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .dark fieldset.module h2 {
+        background-color: #0f172a;
+        color: #cbd5e1;
+        border-color: #334155;
+    }
+
+    .inline-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .inline-group h2 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .errornote {
+        padding: 1rem;
+        border-radius: 0.5rem;
+        background-color: #fef2f2;
+        border: 1px solid #fee2e2;
+        color: #dc2626;
+        margin-bottom: 1.5rem;
+    }
+
+    .errorlist {
+        color: #dc2626;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    .tabular table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        margin-bottom: 1rem;
+    }
+
+    .tabular thead th {
+        background-color: #f8fafc;
+        color: #64748b;
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .dark .tabular thead th {
+        background-color: #1e293b;
+        color: #94a3b8;
+        border-color: #334155;
+    }
+
+    .tabular tbody td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.875rem;
+        color: #334155;
+        vertical-align: top;
+    }
+
+    .dark .tabular tbody td {
+        border-color: #1e293b;
+        color: #cbd5e1;
+    }
+
+    .tabular tbody tr:hover td {
+        background-color: #f8fafc;
+    }
+
+    .dark .tabular tbody tr:hover td {
+        background-color: #1e293b;
+    }
+</style>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} change-form{% endblock %}
+
+{% block content %}
+<div id="content-main" class="w-full max-w-5xl mx-auto">
+    {% block object-tools %}
+    {% if change %}
+    {% if not is_popup %}
+    <ul class="object-tools">
+        {% block object-tools-items %}
+        {% change_form_object_tools %}
+        {% endblock %}
+    </ul>
+    {% endif %}
+    {% endif %}
+    {% endblock %}
+
+    <form {% if has_file_field %}enctype="multipart/form-data" {% endif %}action="{{ form_url }}" method="post"
+        id="{{ opts.model_name }}_form" novalidate>
+        {% csrf_token %}
+        {% block form_top %}{% endblock %}
+        {% if errors %}
+        <p class="errornote">
+            {% if errors|length == 1 %}
+            يرجى تصحيح الخطأ أدناه.
+            {% else %}
+            يرجى تصحيح الأخطاء أدناه.
+            {% endif %}
+        </p>
+        {{ adminform.form.non_field_errors }}
+        {% endif %}
+
+        {% block field_sets %}
+        {% for fieldset in adminform %}
+        {% include "admin/includes/fieldset.html" %}
+        {% endfor %}
+        {% endblock %}
+
+        {% block after_field_sets %}{% endblock %}
+
+        {% block inline_field_sets %}
+        {% for inline_admin_formset in inline_admin_formsets %}
+        {% include inline_admin_formset.opts.template %}
+        {% endfor %}
+        {% endblock %}
+
+        {% block after_related_objects %}{% endblock %}
+
+        <div class="mt-6">
+            {% block submit_buttons_bottom %}
+            {% submit_row %}
+            {% endblock %}
+        </div>
+
+        {% block admin_change_form_document_ready %}
+        {% if adminform and add %}
+        <script id="django-admin-form-add-constants" src="{% static 'admin/js/change_form.js' %}"
+            data-model-name="{{ opts.model_name }}" async></script>
+        {% else %}
+        <script id="django-admin-form-add-constants" src="{% static 'admin/js/change_form.js' %}" async></script>
+        {% endif %}
+        {% endblock %}
+
+        {% prepopulated_fields_js %}
+    </form>
+</div>
+{% endblock %}

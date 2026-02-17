@@ -1,0 +1,138 @@
+{% extends "base/base.html" %}
+{% load i18n static %}
+
+{% block title %}
+فواتير المبيعات
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumbs -->
+<nav class="breadcrumb-nav" aria-label="مسار التنقل">
+    <a href="/" class="breadcrumb-item">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>الرئيسية</span>
+    </a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-item active">فواتير المبيعات</span>
+</nav>
+
+<!-- Page Header -->
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">
+            فواتير المبيعات
+        </h1>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            
+                إجمالي {{ total_count }} فاتورة
+            
+        </p>
+    </div>
+
+    <!-- New Sale Button -->
+    <a href="/pos/" class="btn btn-primary btn-md">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>بيع جديد</span>
+    </a>
+</div>
+
+<!-- Advanced Invoice Filter Component -->
+{% include 'components/invoice_filters.html' with search_placeholder="ابحث عن رقم الفاتورة..." %}
+
+<!-- Invoices Table -->
+<div class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        رقم الفاتورة
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        التاريخ
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        العميل
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        الإجمالي
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        الدفع
+                    </th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        إجراءات
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                {% for invoice in invoices %}
+                <tr class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800">
+                    <td class="px-6 py-4">
+                        <div class="font-mono text-sm font-medium text-slate-900 dark:text-white">
+                            {{ invoice.invoice_number }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-slate-600 dark:text-slate-400">
+                            {{ invoice.invoice_date|date:"Y-m-d H:i" }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-slate-900 dark:text-white">
+                            {{ invoice.customer.name|default:"—" }}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                            {{ invoice.total }} ر.س
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex rounded-full px-2 py-1 text-xs font-semibold {% if invoice.payment_method == 'cash' %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400{% else %}bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400{% endif %}">
+                            {{ invoice.get_payment_method_display }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{% url 'invoice-detail' invoice.pk %}"
+                               class="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white transition-all hover:bg-emerald-700">
+                                عرض
+                            </a>
+                            <a href="{% url 'sale-receipt' invoice.pk %}"
+                               class="rounded-lg border-2 border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition-all hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+                                طباعة
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center">
+                        <svg class="mx-auto h-16 w-16 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <h3 class="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
+                            لا توجد فواتير
+                        </h3>
+                        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                            
+                                جرب تغيير معايير البحث أو الفلتر
+                            
+                        </p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% include 'components/pagination.html' with page_obj=page_obj %}
+
+{% endblock %}

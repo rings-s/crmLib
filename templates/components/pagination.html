@@ -1,0 +1,213 @@
+{% comment %}
+Reusable Pagination Component for Arabic RTL Layout
+
+Usage in templates:
+  {% include 'components/pagination.html' with page_obj=page_obj %}
+
+Expected context:
+  - page_obj: Django Paginator page object
+  - request.GET: For preserving search/filter parameters
+
+Features:
+  - RTL-aware design for Arabic
+  - Preserves search and filter query parameters
+  - Mobile-responsive
+  - Shows first/last page shortcuts
+  - Displays current page / total pages
+{% endcomment %}
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-6 flex items-center justify-between border-t border-slate-200 px-4 py-3 sm:px-6 dark:border-slate-700" role="navigation" aria-label="التنقل بين الصفحات" id="pagination-nav" hx-target="#page-content-container" hx-swap="innerHTML show:top" hx-indicator=".htmx-indicator">
+
+  {# Mobile: Simple Previous/Next #}
+  <div class="flex flex-1 justify-between sm:hidden">
+    {% if page_obj.has_previous %}
+      <a
+        href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' and key != 'per_page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% if page_size %}&per_page={{ page_size }}{% endif %}"
+        class="relative inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        السابق
+      </a>
+    {% else %}
+      <span class="relative inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-600">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        السابق
+      </span>
+    {% endif %}
+
+    {% if page_obj.has_next %}
+      <a
+        href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' and key != 'per_page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% if page_size %}&per_page={{ page_size }}{% endif %}"
+        class="relative mr-3 inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+        التالي
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </a>
+    {% else %}
+      <span class="relative mr-3 inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-600">
+        التالي
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </span>
+    {% endif %}
+  </div>
+
+  {# Desktop: Full Pagination #}
+  <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+
+    {# Results Summary and Page Size Selector #}
+    <div class="flex items-center gap-4">
+      <p class="text-sm text-slate-700 dark:text-slate-300">
+        عرض
+        <span class="font-semibold">{{ page_obj.start_index }}</span>
+        إلى
+        <span class="font-semibold">{{ page_obj.end_index }}</span>
+        من
+        <span class="font-semibold">{{ page_obj.paginator.count }}</span>
+        نتيجة
+      </p>
+
+      {# Page Size Selector #}
+      <div class="flex items-center gap-2">
+        <label for="page-size-selector" class="text-sm font-medium text-slate-700 dark:text-slate-300">
+          عدد العناصر:
+        </label>
+        <select
+          id="page-size-selector"
+          name="per_page"
+          onchange="window.changePageSize(this.value)"
+          class="rounded-lg border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+          <option value="25" {% if page_size == 25 %}selected{% endif %}>25</option>
+          <option value="50" {% if page_size == 50 or not page_size %}selected{% endif %}>50</option>
+          <option value="100" {% if page_size == 100 %}selected{% endif %}>100</option>
+          <option value="200" {% if page_size == 200 %}selected{% endif %}>200</option>
+        </select>
+      </div>
+    </div>
+
+    {# Page Numbers #}
+    <div>
+      <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="ترقيم الصفحات">
+
+        {# Previous Button #}
+        {% if page_obj.has_previous %}
+          <a
+            href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' and key != 'per_page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% if page_size %}&per_page={{ page_size }}{% endif %}"
+            class="relative inline-flex items-center rounded-r-md border border-slate-300 bg-white px-2 py-2 text-sm font-medium text-slate-500 hover:bg-slate-50 focus:z-20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
+            aria-label="الصفحة السابقة">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </a>
+        {% else %}
+          <span class="relative inline-flex items-center rounded-r-md border border-slate-200 bg-slate-50 px-2 py-2 text-sm font-medium text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-600">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </span>
+        {% endif %}
+
+        {# Page Number Logic #}
+        {% with ''|center:page_obj.paginator.num_pages as range %}
+        {% for i in range %}
+          {% with page_num=forloop.counter %}
+
+            {# Always show first page #}
+            {% if page_num == 1 %}
+              {% if page_obj.number == 1 %}
+                <span aria-current="page" class="relative z-10 inline-flex items-center border border-amber-500 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-600 focus:z-20 dark:border-amber-600 dark:bg-amber-950 dark:text-amber-400">
+                  1
+                </span>
+              {% else %}
+                <a
+                  href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' and key != 'per_page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% if page_size %}&per_page={{ page_size }}{% endif %}"
+                  class="relative inline-flex items-center border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-500 hover:bg-slate-50 focus:z-20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700">
+                  1
+                </a>
+              {% endif %}
+
+            {# Ellipsis before current page cluster #}
+            {% elif page_num == 2 and page_obj.number > 4 %}
+              <span class="relative inline-flex items-center border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300">...</span>
+
+            {# Show pages around current page (current - 2 to current + 2) #}
+            {% elif page_num >= page_obj.number|add:"-2" and page_num <= page_obj.number|add:"2" %}
+              {% if page_num == page_obj.number %}
+                <span aria-current="page" class="relative z-10 inline-flex items-center border border-amber-500 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-600 focus:z-20 dark:border-amber-600 dark:bg-amber-950 dark:text-amber-400">
+                  {{ page_num }}
+                </span>
+              {% else %}
+                <a
+                  href="?page={{ page_num }}{% for key, value in request.GET.items %}{% if key != 'page' and key != 'per_page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% if page_size %}&per_page={{ page_size }}{% endif %}"
+                  class="relative inline-flex items-center border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-500 hover:bg-slate-50 focus:z-20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700">
+                  {{ page_num }}
+                </a>
+              {% endif %}
+
+            {# Ellipsis after current page cluster #}
+            {% elif page_num == page_obj.paginator.num_pages|add:"-1" and page_obj.number < page_obj.paginator.num_pages|add:"-3" %}
+              <span class="relative inline-flex items-center border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300">...</span>
+
+            {# Always show last page #}
+            {% elif page_num == page_obj.paginator.num_pages %}
+              {% if page_obj.number == page_obj.paginator.num_pages %}
+                <span aria-current="page" class="relative z-10 inline-flex items-center border border-amber-500 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-600 focus:z-20 dark:border-amber-600 dark:bg-amber-950 dark:text-amber-400">
+                  {{ page_obj.paginator.num_pages }}
+                </span>
+              {% else %}
+                <a
+                  href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' and key != 'per_page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% if page_size %}&per_page={{ page_size }}{% endif %}"
+                  class="relative inline-flex items-center border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-500 hover:bg-slate-50 focus:z-20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700">
+                  {{ page_obj.paginator.num_pages }}
+                </a>
+              {% endif %}
+            {% endif %}
+
+          {% endwith %}
+        {% endfor %}
+        {% endwith %}
+
+        {# Next Button #}
+        {% if page_obj.has_next %}
+          <a
+            href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' and key != 'per_page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}{% if page_size %}&per_page={{ page_size }}{% endif %}"
+            class="relative inline-flex items-center rounded-l-md border border-slate-300 bg-white px-2 py-2 text-sm font-medium text-slate-500 hover:bg-slate-50 focus:z-20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
+            aria-label="الصفحة التالية">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+        {% else %}
+          <span class="relative inline-flex items-center rounded-l-md border border-slate-200 bg-slate-50 px-2 py-2 text-sm font-medium text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-600">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </span>
+        {% endif %}
+
+      </nav>
+    </div>
+  </div>
+
+</nav>
+
+<script>
+(function() {
+  if (window.pageSizeChangeInitialized) return;
+  window.pageSizeChangeInitialized = true;
+
+  window.changePageSize = function(size) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('per_page', size);
+    url.searchParams.delete('page'); // Reset to page 1 when changing size
+    window.location.href = url.toString();
+  };
+})();
+</script>
+{% endif %}
